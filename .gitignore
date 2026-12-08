@@ -13,9 +13,9 @@ dist/
 build/
 *.spec
 
-# Benchmark temporary sandbox DBs
-benchmarks/results/sandbox_db/
-benchmarks/results/sandbox_inc_db/
+# Benchmark temporary sandbox DBs & downloaded dataset caches
+benchmarks/data_cache/
+benchmarks/results/sandbox_*/
 benchmarks/results/_tmp_*/
 
 # Python & IDE caches

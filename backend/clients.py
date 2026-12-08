@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import urllib.parse
@@ -140,15 +141,26 @@ class CloudLLMClient:
         }
         if json_mode and "reasoner" not in model.lower():
             payload["response_format"] = {"type": "json_object"}
+            # 智谱 GLM-4.5+/5.x 默认开启深度思考，会消耗大量 reasoning_tokens 导致短 JSON 被截断，
+            # 在结构化 JSON 抽取/标签分析/查询改写场景显式关闭思考以保证速度与完整输出
+            if "glm" in model.lower() or "bigmodel.cn" in base_url.lower():
+                payload["thinking"] = {"type": "disabled"}
 
         async with self._make_client(url, timeout=120.0) as client:
-            resp = await client.post(
-                url,
-                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json=payload,
-            )
+            resp = None
+            for attempt in range(4):
+                resp = await client.post(
+                    url,
+                    headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                    json=payload,
+                )
+                if resp.status_code == 429 and attempt < 3:
+                    await asyncio.sleep(2.0 * (2**attempt))
+                    continue
+                break
+            assert resp is not None
             if resp.status_code >= 400:
-                raise RuntimeError(f"DeepSeek 调用失败 (HTTP {resp.status_code})：{resp.text[:300]}")
+                raise RuntimeError(f"LLM 调用失败 (HTTP {resp.status_code})：{resp.text[:300]}")
             data = resp.json()
             content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
             usage = self._extract_usage(data.get("usage") or {})
@@ -179,38 +191,44 @@ class CloudLLMClient:
             payload["temperature"] = temperature
 
         async with self._make_client(url, timeout=180.0) as client:
-            async with client.stream(
-                "POST",
-                url,
-                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json=payload,
-            ) as resp:
-                if resp.status_code >= 400:
-                    err_text = (await resp.aread()).decode("utf-8", errors="replace")
-                    raise RuntimeError(f"DeepSeek 流式对话失败 (HTTP {resp.status_code})：{err_text[:300]}")
-                async for line in resp.aiter_lines():
-                    s = line.strip()
-                    if not s or not s.startswith("data:"):
+            for attempt in range(4):
+                async with client.stream(
+                    "POST",
+                    url,
+                    headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                    json=payload,
+                ) as resp:
+                    if resp.status_code == 429 and attempt < 3:
+                        await resp.aread()
+                        await asyncio.sleep(2.5 * (2**attempt))
                         continue
-                    data_str = s[5:].strip()
-                    if data_str == "[DONE]":
-                        break
-                    try:
-                        chunk = json.loads(data_str)
-                    except Exception:
-                        continue
-                    if chunk.get("usage"):
-                        yield {"type": "usage", "usage": self._extract_usage(chunk["usage"])}
-                    choices = chunk.get("choices") or []
-                    if not choices:
-                        continue
-                    delta = choices[0].get("delta") or {}
-                    rc = delta.get("reasoning_content")
-                    if rc:
-                        yield {"type": "reasoning", "text": rc}
-                    txt = delta.get("content")
-                    if txt:
-                        yield {"type": "delta", "text": txt}
+                    if resp.status_code >= 400:
+                        err_text = (await resp.aread()).decode("utf-8", errors="replace")
+                        raise RuntimeError(f"LLM 流式对话失败 (HTTP {resp.status_code})：{err_text[:300]}")
+                    async for line in resp.aiter_lines():
+                        s = line.strip()
+                        if not s or not s.startswith("data:"):
+                            continue
+                        data_str = s[5:].strip()
+                        if data_str == "[DONE]":
+                            break
+                        try:
+                            chunk = json.loads(data_str)
+                        except Exception:
+                            continue
+                        if chunk.get("usage"):
+                            yield {"type": "usage", "usage": self._extract_usage(chunk["usage"])}
+                        choices = chunk.get("choices") or []
+                        if not choices:
+                            continue
+                        delta = choices[0].get("delta") or {}
+                        rc = delta.get("reasoning_content")
+                        if rc:
+                            yield {"type": "reasoning", "text": rc}
+                        txt = delta.get("content")
+                        if txt:
+                            yield {"type": "delta", "text": txt}
+                    break
 
     async def test_connectivity(self, settings: dict[str, str]) -> dict[str, Any]:
         res: dict[str, Any] = {

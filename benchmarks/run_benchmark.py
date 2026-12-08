@@ -628,6 +628,8 @@ async def run_phase3_ablation(
     api_settings: dict[str, str],
     id_to_key: dict[int, str],
     only_modes: set[str] | None = None,
+    judge_settings: dict[str, str] | None = None,
+    concurrency: int = 4,
 ) -> dict[str, Any]:
     print("\n[Phase 3] 运行消融对照 × 24 道复杂场景题（真实检索 + 生成 + 盲评裁判）...", flush=True)
     db = Database(SANDBOX_DIR)
@@ -638,7 +640,8 @@ async def run_phase3_ablation(
     gs.load_from_db()
 
     judge_client = CloudLLMClient()
-    sem = asyncio.Semaphore(4)
+    eff_judge_settings = judge_settings or api_settings
+    sem = asyncio.Semaphore(max(1, concurrency))
     all_runs: dict[str, list[dict[str, Any]]] = {}
     active_modes = [m for m in ABLATION_MODES if not only_modes or m["id"] in only_modes]
 
@@ -709,7 +712,7 @@ async def run_phase3_ablation(
                     qitem["gold_note_keys"],
                     is_negative=bool(qitem.get("is_negative", False)),
                 )
-                judge = await judge_answer(judge_client, api_settings, qitem, answer, sources, kg_edges)
+                judge = await judge_answer(judge_client, eff_judge_settings, qitem, answer, sources, kg_edges)
                 return {
                     "qid": qitem["id"],
                     "category": qitem["category"],
@@ -1006,10 +1009,25 @@ async def main() -> None:
     parser.add_argument("--reuse-index", action="store_true", help="复用已有沙盒 24 篇索引")
     parser.add_argument("--only-modes", type=str, default="", help="仅重跑指定消融模式（逗号分隔，如 full），其余从现有 raw_results.json 合并")
     parser.add_argument("--skip-inc-cache", action="store_true", help="跳过 Phase 2 增量与 Phase 4 缓存（复测消融时节省时间）")
+    parser.add_argument("--reuse-phase2", action="store_true", help="复用已有 Phase 2 增量结果（仍运行 Phase 3 与 Phase 4）")
+    parser.add_argument("--skip-offline", action="store_true", help="跳过 Phase 5 离线扩展压测（跨模型对比时复用）")
+    parser.add_argument("--output-file", type=str, default="raw_results.json", help="结果文件名（保存在 benchmarks/results/ 下）")
+    parser.add_argument("--sandbox-tag", type=str, default="", help="沙盒目录后缀（如 glm），避免与其他模型沙盒冲突")
+    parser.add_argument("--llm-base-url", type=str, default="", help="覆盖对话与整理 LLM 的 OpenAI 兼容 Base URL")
+    parser.add_argument("--llm-api-key-env", type=str, default="", help="读取目标 LLM API Key 的环境变量名")
+    parser.add_argument("--chat-model", type=str, default="", help="覆盖对话生成模型名（如 glm-5.3-flash）")
+    parser.add_argument("--organize-model", type=str, default="", help="覆盖整理建图模型名（如 glm-5.3-flash）")
+    parser.add_argument("--concurrency", type=int, default=4, help="Phase 3 评测并发度")
     args = parser.parse_args()
 
+    global SANDBOX_DIR, SANDBOX_INC_DIR
+    if args.sandbox_tag:
+        tag = re.sub(r"[^a-zA-Z0-9_-]", "", args.sandbox_tag)
+        SANDBOX_DIR = RESULTS_DIR / f"sandbox_db_{tag}"
+        SANDBOX_INC_DIR = RESULTS_DIR / f"sandbox_inc_db_{tag}"
+
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    out_file = RESULTS_DIR / "raw_results.json"
+    out_file = RESULTS_DIR / args.output_file
     existing_report = json.loads(out_file.read_text(encoding="utf-8")) if out_file.is_file() else {}
     only_modes = {x.strip() for x in args.only_modes.split(",") if x.strip()} if args.only_modes else None
 
@@ -1025,31 +1043,58 @@ async def main() -> None:
         }
     }
 
-    # 先跑 0-Token 离线扩展压测（无论在线/离线模式都输出）
-    report["phase5_scalability"] = run_phase5_scalability()
+    # 先跑 0-Token 离线扩展压测（除非显式跳过）
+    if not args.skip_offline:
+        report["phase5_scalability"] = run_phase5_scalability()
+    elif "phase5_scalability" in existing_report:
+        report["phase5_scalability"] = existing_report["phase5_scalability"]
 
     if not args.offline_only:
-        api_settings = load_api_settings()
+        base_deepseek_settings = load_api_settings()
+        api_settings = dict(base_deepseek_settings)
+        if args.llm_base_url:
+            api_settings["deepseek_base_url"] = args.llm_base_url.strip().rstrip("/")
+        if args.llm_api_key_env:
+            env_key = os.getenv(args.llm_api_key_env, "").strip()
+            if not env_key:
+                raise RuntimeError(f"环境变量 {args.llm_api_key_env} 未设置或为空")
+            api_settings["deepseek_api_key"] = env_key
+        if args.chat_model:
+            api_settings["deepseek_model"] = args.chat_model.strip()
+        if args.organize_model:
+            api_settings["organize_model"] = args.organize_model.strip()
+
         if not api_settings.get("deepseek_api_key") or not api_settings.get("siliconflow_api_key"):
-            raise RuntimeError("未检测到 DeepSeek 或硅基流动 API Key，请设置环境变量或在应用设置中填写后重试。")
+            raise RuntimeError("未检测到 LLM 或硅基流动 API Key，请设置环境变量或在应用设置中填写后重试。")
+
+        # 盲评裁判统一固定使用 DeepSeek-Chat（若可用），保证跨模型横向对比使用完全同一把尺子
+        judge_settings = dict(base_deepseek_settings) if base_deepseek_settings.get("deepseek_api_key") else dict(api_settings)
         report["meta"]["models"] = {
             "chat_model": api_settings["deepseek_model"],
             "organize_model": api_settings["organize_model"],
             "embedding_model": api_settings["embedding_model"],
             "rerank_model": api_settings["rerank_model"],
+            "judge_model": judge_settings["deepseek_model"],
+            "llm_base_url": api_settings["deepseek_base_url"],
         }
 
         _key_to_id, id_to_key, p1 = await run_phase1_indexing(api_settings, reuse_index=args.reuse_index)
         report["phase1_indexing"] = p1
         out_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-        if args.skip_inc_cache and "phase2_incremental" in existing_report:
+        if (args.skip_inc_cache or args.reuse_phase2) and "phase2_incremental" in existing_report:
             report["phase2_incremental"] = existing_report["phase2_incremental"]
         else:
             report["phase2_incremental"] = await run_phase2_incremental(api_settings, p1)
             out_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-        p3_new = await run_phase3_ablation(api_settings, id_to_key, only_modes=only_modes)
+        p3_new = await run_phase3_ablation(
+            api_settings,
+            id_to_key,
+            only_modes=only_modes,
+            judge_settings=judge_settings,
+            concurrency=args.concurrency,
+        )
         if only_modes and "phase3_ablation" in existing_report:
             merged_summary = dict(existing_report["phase3_ablation"]["summary"])
             merged_runs = dict(existing_report["phase3_ablation"]["runs"])

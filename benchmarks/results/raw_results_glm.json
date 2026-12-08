@@ -1,0 +1,5469 @@
+{
+  "meta": {
+    "project": "朝花夕拾 (Zhaohua Xishi)",
+    "timestamp": "2026-12-08 17:04:37",
+    "python_version": "3.13.18",
+    "corpus_notes": 24,
+    "benchmark_queries": 24,
+    "ablation_modes": [
+      "rag_only",
+      "kg_only",
+      "kg_rag",
+      "full"
+    ],
+    "models": {
+      "chat_model": "glm-5.3-flash",
+      "organize_model": "glm-5.3-flash",
+      "embedding_model": "BAAI/bge-m3",
+      "rerank_model": "BAAI/bge-reranker-v2-m3",
+      "judge_model": "deepseek-chat",
+      "llm_base_url": "https://open.bigmodel.cn/api/paas/v4"
+    },
+    "total_wall_seconds": 3234.9
+  },
+  "phase1_indexing": {
+    "notes_count": 24,
+    "elapsed_ms": 197781,
+    "chunks_added": 24,
+    "new_nodes": 96,
+    "reused_nodes": 23,
+    "new_edges": 109,
+    "warnings": [],
+    "graph_stats": {
+      "nodes": 96,
+      "edges": 109,
+      "communities": 14
+    },
+    "meter": {
+      "embed_calls": 48,
+      "embed_texts_count": 120,
+      "rerank_calls": 0,
+      "chat_complete_calls": 24,
+      "chat_stream_calls": 0,
+      "llm_total_calls": 24,
+      "prompt_tokens": 94153,
+      "completion_tokens": 21295,
+      "total_tokens": 115448,
+      "cache_hit_tokens": 0,
+      "cache_miss_tokens": 94153
+    }
+  },
+  "phase2_incremental": {
+    "full_rebuild_25_est": {
+      "total_tokens": 120258,
+      "elapsed_ms": 206022,
+      "llm_calls": 25
+    },
+    "incremental_append_1": {
+      "processed_notes": 1,
+      "elapsed_ms": 10791,
+      "meter": {
+        "embed_calls": 2,
+        "embed_texts_count": 3,
+        "rerank_calls": 0,
+        "chat_complete_calls": 1,
+        "chat_stream_calls": 0,
+        "llm_total_calls": 1,
+        "prompt_tokens": 4675,
+        "completion_tokens": 1162,
+        "total_tokens": 5837,
+        "cache_hit_tokens": 0,
+        "cache_miss_tokens": 4675
+      },
+      "new_nodes": 2,
+      "reused_nodes": 4,
+      "new_edges": 6,
+      "auto_generated_title": "把追问改写与标签提取合并为单次JSON调用可省400ms首字延迟",
+      "auto_replaced_tags": [
+        "性能优化",
+        "Prompt工程",
+        "RAG",
+        "缓存优化"
+      ],
+      "default_tag_replaced": true,
+      "token_saving_pct": 95.1,
+      "time_saving_pct": 94.8
+    },
+    "incremental_edit_1": {
+      "processed_notes": 1,
+      "elapsed_ms": 7159,
+      "meter": {
+        "embed_calls": 2,
+        "embed_texts_count": 2,
+        "rerank_calls": 0,
+        "chat_complete_calls": 1,
+        "chat_stream_calls": 0,
+        "llm_total_calls": 1,
+        "prompt_tokens": 4637,
+        "completion_tokens": 755,
+        "total_tokens": 5392,
+        "cache_hit_tokens": 0,
+        "cache_miss_tokens": 4637
+      },
+      "removed_nodes": 2,
+      "removed_edges": 6,
+      "new_nodes": 1,
+      "reused_nodes": 3,
+      "token_saving_pct": 95.5,
+      "time_saving_pct": 96.5
+    },
+    "surgical_delete_1": {
+      "elapsed_ms": 58,
+      "meter": {
+        "embed_calls": 0,
+        "embed_texts_count": 0,
+        "rerank_calls": 0,
+        "chat_complete_calls": 0,
+        "chat_stream_calls": 0,
+        "llm_total_calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "cache_hit_tokens": 0,
+        "cache_miss_tokens": 0
+      },
+      "removed_chunks": 1,
+      "removed_nodes": 1,
+      "removed_edges": 3,
+      "nodes_before": 97,
+      "nodes_after": 96
+    }
+  },
+  "phase3_ablation": {
+    "summary": {
+      "rag_only": {
+        "label": "RAG-Only (基线)",
+        "overall": {
+          "recall_at_5": 64.3,
+          "mrr": 83.3,
+          "full_coverage": 47.6,
+          "faithfulness": 84.0,
+          "answer_relevancy": 85.6,
+          "comprehensiveness": 79.0,
+          "citation_accuracy": 84.3,
+          "retrieval_p50_ms": 631.0,
+          "retrieval_p95_ms": 749,
+          "prepare_p50_ms": 669.0,
+          "prepare_p95_ms": 1910,
+          "total_p50_ms": 17802.0
+        },
+        "by_category": {
+          "single_hop": {
+            "count": 5,
+            "recall_at_5": 100.0,
+            "mrr": 100.0,
+            "full_coverage": 100.0,
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 94.0,
+            "citation_accuracy": 92.0
+          },
+          "multi_hop": {
+            "count": 6,
+            "recall_at_5": 75.0,
+            "mrr": 100.0,
+            "full_coverage": 50.0,
+            "faithfulness": 90.8,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 89.2,
+            "citation_accuracy": 82.9
+          },
+          "tag_semantic": {
+            "count": 4,
+            "recall_at_5": 37.5,
+            "mrr": 75.0,
+            "full_coverage": 0.0,
+            "faithfulness": 77.5,
+            "answer_relevancy": 83.8,
+            "comprehensiveness": 72.5,
+            "citation_accuracy": 77.6
+          },
+          "global_synthesis": {
+            "count": 4,
+            "recall_at_5": 12.5,
+            "mrr": 50.0,
+            "full_coverage": 0.0,
+            "faithfulness": 52.5,
+            "answer_relevancy": 57.5,
+            "comprehensiveness": 35.0,
+            "citation_accuracy": 80.8
+          },
+          "multiturn_coref": {
+            "count": 2,
+            "recall_at_5": 100.0,
+            "mrr": 75.0,
+            "full_coverage": 100.0,
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 66.2
+          },
+          "negative_reject": {
+            "count": 3,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "faithfulness": 95.0,
+            "answer_relevancy": 85.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 100.0
+          }
+        }
+      },
+      "kg_only": {
+        "label": "KG-Only (纯图谱)",
+        "overall": {
+          "recall_at_5": 81.0,
+          "mrr": 71.3,
+          "full_coverage": 61.9,
+          "faithfulness": 88.2,
+          "answer_relevancy": 92.3,
+          "comprehensiveness": 87.5,
+          "citation_accuracy": 80.1,
+          "retrieval_p50_ms": 200.0,
+          "retrieval_p95_ms": 337,
+          "prepare_p50_ms": 212.5,
+          "prepare_p95_ms": 1452,
+          "total_p50_ms": 26008.5
+        },
+        "by_category": {
+          "single_hop": {
+            "count": 5,
+            "recall_at_5": 80.0,
+            "mrr": 54.0,
+            "full_coverage": 80.0,
+            "faithfulness": 92.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 93.0,
+            "citation_accuracy": 79.6
+          },
+          "multi_hop": {
+            "count": 6,
+            "recall_at_5": 88.9,
+            "mrr": 91.7,
+            "full_coverage": 66.7,
+            "faithfulness": 89.2,
+            "answer_relevancy": 93.3,
+            "comprehensiveness": 88.3,
+            "citation_accuracy": 82.2
+          },
+          "tag_semantic": {
+            "count": 4,
+            "recall_at_5": 83.3,
+            "mrr": 83.3,
+            "full_coverage": 75.0,
+            "faithfulness": 91.2,
+            "answer_relevancy": 93.8,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 83.4
+          },
+          "global_synthesis": {
+            "count": 4,
+            "recall_at_5": 58.3,
+            "mrr": 67.5,
+            "full_coverage": 0.0,
+            "faithfulness": 71.2,
+            "answer_relevancy": 86.2,
+            "comprehensiveness": 72.5,
+            "citation_accuracy": 66.2
+          },
+          "multiturn_coref": {
+            "count": 2,
+            "recall_at_5": 100.0,
+            "mrr": 37.5,
+            "full_coverage": 100.0,
+            "faithfulness": 92.5,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 73.3
+          },
+          "negative_reject": {
+            "count": 3,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "faithfulness": 96.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 91.7,
+            "citation_accuracy": 95.0
+          }
+        }
+      },
+      "kg_rag": {
+        "label": "KG + RAG (双路)",
+        "overall": {
+          "recall_at_5": 87.3,
+          "mrr": 96.8,
+          "full_coverage": 71.4,
+          "faithfulness": 90.9,
+          "answer_relevancy": 93.3,
+          "comprehensiveness": 90.4,
+          "citation_accuracy": 83.5,
+          "retrieval_p50_ms": 590.5,
+          "retrieval_p95_ms": 688,
+          "prepare_p50_ms": 618.0,
+          "prepare_p95_ms": 1927,
+          "total_p50_ms": 23983.5
+        },
+        "by_category": {
+          "single_hop": {
+            "count": 5,
+            "recall_at_5": 100.0,
+            "mrr": 100.0,
+            "full_coverage": 100.0,
+            "faithfulness": 94.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 94.0,
+            "citation_accuracy": 86.2
+          },
+          "multi_hop": {
+            "count": 6,
+            "recall_at_5": 94.4,
+            "mrr": 100.0,
+            "full_coverage": 83.3,
+            "faithfulness": 90.8,
+            "answer_relevancy": 93.3,
+            "comprehensiveness": 90.8,
+            "citation_accuracy": 82.1
+          },
+          "tag_semantic": {
+            "count": 4,
+            "recall_at_5": 83.3,
+            "mrr": 83.3,
+            "full_coverage": 75.0,
+            "faithfulness": 88.8,
+            "answer_relevancy": 92.5,
+            "comprehensiveness": 86.2,
+            "citation_accuracy": 81.5
+          },
+          "global_synthesis": {
+            "count": 4,
+            "recall_at_5": 58.3,
+            "mrr": 100.0,
+            "full_coverage": 0.0,
+            "faithfulness": 82.5,
+            "answer_relevancy": 91.2,
+            "comprehensiveness": 83.8,
+            "citation_accuracy": 80.3
+          },
+          "multiturn_coref": {
+            "count": 2,
+            "recall_at_5": 100.0,
+            "mrr": 100.0,
+            "full_coverage": 100.0,
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 76.2
+          },
+          "negative_reject": {
+            "count": 3,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "faithfulness": 97.0,
+            "answer_relevancy": 93.3,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 93.3
+          }
+        }
+      },
+      "full": {
+        "label": "朝花夕拾 Full (完整版)",
+        "overall": {
+          "recall_at_5": 90.9,
+          "mrr": 100.0,
+          "full_coverage": 90.5,
+          "faithfulness": 92.4,
+          "answer_relevancy": 94.4,
+          "comprehensiveness": 93.3,
+          "citation_accuracy": 84.4,
+          "retrieval_p50_ms": 380.0,
+          "retrieval_p95_ms": 600,
+          "prepare_p50_ms": 1574.5,
+          "prepare_p95_ms": 1936,
+          "total_p50_ms": 27366.0
+        },
+        "by_category": {
+          "single_hop": {
+            "count": 5,
+            "recall_at_5": 100.0,
+            "mrr": 100.0,
+            "full_coverage": 100.0,
+            "faithfulness": 94.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 94.0,
+            "citation_accuracy": 87.7
+          },
+          "multi_hop": {
+            "count": 6,
+            "recall_at_5": 95.8,
+            "mrr": 100.0,
+            "full_coverage": 100.0,
+            "faithfulness": 92.5,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 93.3,
+            "citation_accuracy": 84.9
+          },
+          "tag_semantic": {
+            "count": 4,
+            "recall_at_5": 87.5,
+            "mrr": 100.0,
+            "full_coverage": 100.0,
+            "faithfulness": 92.5,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 78.1
+          },
+          "global_synthesis": {
+            "count": 4,
+            "recall_at_5": 70.8,
+            "mrr": 100.0,
+            "full_coverage": 50.0,
+            "faithfulness": 86.2,
+            "answer_relevancy": 93.8,
+            "comprehensiveness": 88.8,
+            "citation_accuracy": 81.4
+          },
+          "multiturn_coref": {
+            "count": 2,
+            "recall_at_5": 100.0,
+            "mrr": 100.0,
+            "full_coverage": 100.0,
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 74.7
+          },
+          "negative_reject": {
+            "count": 3,
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "faithfulness": 96.0,
+            "answer_relevancy": 91.7,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 96.7
+          }
+        }
+      }
+    },
+    "runs": {
+      "rag_only": [
+        {
+          "qid": "Q01",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N08"
+          ],
+          "retrieved_keys": [
+            "N08"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "在本地 FastAPI 服务里使用 SQLite 时，哪两个 PRAGMA 配置是防止读写锁冲突和保证删除级联清理的底线？",
+          "retrieval_ms": 647,
+          "prepare_total_ms": 657,
+          "total_ms": 6874,
+          "rag_hits": 1,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 1.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 95.0,
+            "cited_count": 5,
+            "valid_cite_ratio": 100.0,
+            "reason": "两个PRAGMA准确对应要点，引用[1]支撑到位；配套措施略超检索证据但属合理技术补充"
+          },
+          "answer_preview": "在本地 FastAPI 服务中使用 SQLite，防止读写锁冲突和保证删除级联清理的**两个底线 PRAGMA 配置**是：\n\n## 1. `PRAGMA journal_mode = WAL` —— 解决读写锁冲突\n\n- SQLite 默认 `journal_mode` 是 **DELETE**，一旦整理线程写入长事务，前端同时读取对话就会抛出 `database is locked` 错误 [1]。\n- 开启写前日志（Write-Ahead Logging）模式后，**读操作与写操作可以无阻塞并发执行**，这是单机并发场景下的第一道防线 [1]。\n\n```sql\nPRAGMA journal_mode = WAL;\n```\n\n#",
+          "usage": {
+            "prompt_tokens": 534,
+            "completion_tokens": 609,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 534
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q02",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N09"
+          ],
+          "retrieved_keys": [
+            "N09"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "单机万级 1024 维切片下，内存 NumPy 向量粗排为什么要用 np.argpartition 而不是 argsort，大约占多少内存？",
+          "retrieval_ms": 544,
+          "prepare_total_ms": 562,
+          "total_ms": 16449,
+          "rag_hits": 1,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 1.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 95.0,
+            "cited_count": 8,
+            "valid_cite_ratio": 100.0,
+            "reason": "内存40MB、argpartition O(N)、1~3ms、L2归一化均准确覆盖，引用[1]对应无误，仅补充通用知识略超证据"
+          },
+          "answer_preview": "## 一、内存账：万级 1024 维切片非常轻\n\n按 float32 存储，内存占用公式为 $N \\times D \\times 4\\,\\text{bytes}$：\n\n$$10{,}000 \\times 1024 \\times 4\\,\\text{B} = 40{,}960{,}000\\,\\text{B} \\approx 40\\,\\text{MB}$$\n\n- **1 万条** 1024 维 float32 向量 ≈ **40 MB**；5 万条也仅约 **200 MB** [1]\n- 一个隐藏前提：入库前先做 **L2 归一化**，把每条向量变成单位向量，这样在线余弦相似度就退化为一次纯 BLAS 矩阵乘法 `mat @ query_",
+          "usage": {
+            "prompt_tokens": 572,
+            "completion_tokens": 1359,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 572
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q03",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N13"
+          ],
+          "retrieved_keys": [
+            "N13"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "用 PyInstaller --noconsole 模式打包 FastAPI + pywebview 桌面应用时，为什么启动会闪退以及关窗为什么会卡死？",
+          "retrieval_ms": 595,
+          "prepare_total_ms": 608,
+          "total_ms": 15435,
+          "rag_hits": 1,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 1.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 5,
+            "valid_cite_ratio": 100.0,
+            "reason": "两个根因与修复均忠实覆盖要点，引用[1]对应准确；仅离线打包为额外补充略偏题"
+          },
+          "answer_preview": "# 两个典型崩溃点的根因剖析\n\n这两个问题有个共同特点：**它们在开发终端里完全看不见，只在 `--noconsole` 打包后才暴露**[1]。下面分别拆解。\n\n---\n\n## 一、启动闪退：`sys.stdout` 为 `None` 触发 `AttributeError`\n\n**因果链条：**\n\n1. uvicorn 的默认日志格式化器在初始化时会调用 `sys.stdout.isatty()` 来判断当前终端是否支持颜色输出；\n2. PyInstaller 的 `--noconsole` 模式下，应用根本没有附着控制台，`sys.stdout` 直接为 `None`；\n3. 对 `None` 调用 `.isatty()` 即抛",
+          "usage": {
+            "prompt_tokens": 564,
+            "completion_tokens": 1285,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 564
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q04",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N20"
+          ],
+          "retrieved_keys": [
+            "N20"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "在纯原生前端同时渲染 Markdown 和 LaTeX 公式时，如何防止类似“费用 $100 到 $200”被误识别成数学公式并杜绝 XSS？",
+          "retrieval_ms": 818,
+          "prepare_total_ms": 828,
+          "total_ms": 35129,
+          "rag_hits": 1,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 1.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 6,
+            "valid_cite_ratio": 100.0,
+            "reason": "三要点全覆盖，负向前瞻与净化顺序准确；引用[1]支撑主体，部分通用经验未标注但无编造"
+          },
+          "answer_preview": "# Markdown + LaTeX 混排渲染的防误判与防 XSS 方案\n\n这个问题在纯原生前端（无框架、全离线）场景下尤其棘手：手写正则解析完整 Markdown 极易在表格、嵌套列表与代码高亮上崩坏，因此推荐 **marked + DOMPurify + highlight.js + KaTeX** 全量本地托管于 `static/vendor/`（KaTeX 仅保留 woff2 字体，总计约 762 KB）的组合方案 [1]。下面分两条线拆解。\n\n---\n\n## 一、防误渲染：解决 `$100 到 $200` 的歧义\n\n### 1. 渲染前先“隔离”代码区\n\n处理顺序上有一条红线：**先用正则把围栏代码块（```）与行内代码（",
+          "usage": {
+            "prompt_tokens": 601,
+            "completion_tokens": 3089,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 601
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q05",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N02"
+          ],
+          "retrieved_keys": [
+            "N02",
+            "N22",
+            "N08"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "为什么 LangGraph 的 SqliteSaver 在 FastAPI 异步路由里不能直接 ainvoke，项目里是怎么拆分解决的？",
+          "retrieval_ms": 702,
+          "prepare_total_ms": 714,
+          "total_ms": 16482,
+          "rag_hits": 3,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 3.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 7,
+            "valid_cite_ratio": 100.0,
+            "reason": "根因与双图拆分、时序坑均准确覆盖；引用[1]支撑核心，[2][3]为合理延伸，无编造。"
+          },
+          "answer_preview": "# 根因与解法\n\n## 一、为什么不能直接 `ainvoke()`？\n\n问题出在检查点器的同步属性上：`langgraph-checkpoint-sqlite` 提供的 `SqliteSaver` 是一个**纯同步检查点器**。当你把 StateGraph 编译时绑定它，再在 FastAPI 的 async 路由里调用 `ainvoke()`，会出现两种坏结果之一：\n\n- 直接触发**不支持异步调用**的异常；\n- 或者同步 I/O 混入事件循环，**阻塞整个 event loop**，拖垮其他并发请求 [1]。\n\n也就是说，图主体想跑异步，而负责多轮记忆持久化的 checkpointer 只会说“同步方言”，两者在异步路由里天然不",
+          "usage": {
+            "prompt_tokens": 969,
+            "completion_tokens": 1413,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 969
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q06",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N23",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N23",
+            "N01"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "为什么知识图谱做 Louvain 社区划分时不固定随机种子，会间接导致 DeepSeek API 费用暴涨和首字变慢？",
+          "retrieval_ms": 716,
+          "prepare_total_ms": 726,
+          "total_ms": 17339,
+          "rag_hits": 2,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 2.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 61.8,
+            "cited_count": 11,
+            "valid_cite_ratio": 72.7,
+            "reason": "因果链完整准确，引用[1][2]支撑到位；但出现[0]等非法编号，引用规范性略扣分"
+          },
+          "answer_preview": "## 因果链一句话概括\n\n**随机种子未固定 → Louvain 划分结果字序漂移 → system prompt（`messages[0]`）逐字节变化 → DeepSeek 前缀缓存全部未命中 → 输入 Token 从约 1 折价回涨到全价，且首字延迟（TTFT）显著上升。**\n\n下面拆解每一环：\n\n## 1. Louvain 本身是非确定性算法\n\n「朝花夕拾」在每次增量并图完成后，会在内存中零 Token 调用 NetworkX 的 Louvain 算法，对知识图谱划分主题社区，并生成一份约千字以内的【全局图谱地图】，固化在问答 system prompt 顶部 [1]。\n\n问题在于：Louvain 的社区划分依赖**随机游走",
+          "usage": {
+            "prompt_tokens": 778,
+            "completion_tokens": 1441,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 778
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q07",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N16",
+            "N14",
+            "N04",
+            "N10"
+          ],
+          "retrieved_keys": [
+            "N14",
+            "N16"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "认知心理学中的「图式同化」和卢曼「卡片盒原子化原则」，在我们的个人知识图谱技术实现上分别对应哪两个核心机制？",
+          "retrieval_ms": 567,
+          "prepare_total_ms": 579,
+          "total_ms": 11952,
+          "rag_hits": 2,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.5,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 2.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 85.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 9,
+            "valid_cite_ratio": 100.0,
+            "reason": "两机制对应准确、引用规范；但未点出matched_existing_id与content_hash等实现细节，略欠完整"
+          },
+          "answer_preview": "## 核心对应关系\n\n这两个认知科学/方法论概念，恰好对应知识图谱构建流水线中“切分”与“连接”两个环节：\n\n---\n\n### 一、皮亚杰「图式同化」→ **跨笔记实体对齐（Entity Alignment / Linking）**\n\n- 皮亚杰指出，人脑以“概念节点 + 关联边”的语义网络存储知识，新知识必须**挂接到已有图式节点**上才能留存，否则几天内就会被遗忘 [2]。\n- 这在技术实现上正是**跨笔记实体对齐**机制：当一篇新笔记被导入时，系统需要识别其中的概念（如“卡片盒笔记法”“语义网络\"），并将其**显式对齐、链接到历史核心概念网络**的既有节点上 [2]。\n- 没有这一步，每篇笔记就是信息孤岛，知识库会退化成“互不",
+          "usage": {
+            "prompt_tokens": 675,
+            "completion_tokens": 959,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 675
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q08",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N10",
+            "N08",
+            "N04"
+          ],
+          "retrieved_keys": [
+            "N10"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "当我修改了一篇已经整理过的笔记内容并再次点击「整理」时，底层如何协同 SQLite、内存索引和溯源表做到精准更新又不误伤其他笔记共享的概念？",
+          "retrieval_ms": 648,
+          "prepare_total_ms": 668,
+          "total_ms": 13568,
+          "rag_hits": 1,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.3333,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 1.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 85.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 7,
+            "valid_cite_ratio": 100.0,
+            "reason": "忠实于检索证据，覆盖核心要点，但缺少SQLite外键与WAL细节，内存索引部分为合理补充。"
+          },
+          "answer_preview": "# 精准增量更新的协同流程\n\n整个过程可以拆成「**检测 → 替换 → 裁剪**」三个阶段，SQLite 负责状态判定与事实来源，内存索引负责被动的定点重建，溯源表负责共享概念的生死裁决。\n\n## 阶段一：哈希比对，先把笔记标记为 dirty\n\n- 当你保存对已整理笔记的编辑时，系统会重算「标题 + 正文」的 MD5 `content_hash`，与库中旧值比对。哈希一旦变化，`sync_status` 自动从 `organized` 翻转为 `dirty` [1]。\n- 此时数据库已经悄悄记下了「这篇笔记过期了」，但你什么都不用做——状态只是静静等待下一次整理。\n\n## 阶段二：点击「整理」，只扫描脏笔记\n\n- 你点击「整理」时，",
+          "usage": {
+            "prompt_tokens": 581,
+            "completion_tokens": 1032,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 581
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q09",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N15",
+            "N18",
+            "N05"
+          ],
+          "retrieved_keys": [
+            "N18",
+            "N15",
+            "N14",
+            "N10",
+            "N06"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "从「提取练习效应」和「费曼学习法」的角度看，为什么这个软件既要支持多轮追问问答，又要设计「一键拾取回答成笔记」和「行内来源引用」？",
+          "retrieval_ms": 332,
+          "prepare_total_ms": 339,
+          "total_ms": 38687,
+          "rag_hits": 5,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.6667,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 5.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 85.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 17,
+            "valid_cite_ratio": 100.0,
+            "reason": "理论解释准确，但行内引用[5]与论点关联稍弱，且未直接引用N05关于置信度分级的要点。"
+          },
+          "answer_preview": "## 三个功能本质上是同一套学习理论的三个落点\n\n「多轮追问」「一键拾取」「行内引用」并不是三个孤立的功能点，而是分别承担了**激活、固化、校正**三种角色，共同把提取练习效应和费曼学习法落到产品交互层。\n\n### 一、多轮追问：同时执行“提取练习”与“费曼式以教代学”\n\n- **提取练习角度**：反复通读、划荧光笔只会制造“流畅性错觉”，真正加固长期记忆的关键，是合上书本后迫使大脑**主动检索并重建知识线索** [2]。多轮追问正是把这种主动检索制度化——每一轮追问都在反复激活已有笔记，避免知识库沦为“只写不看的仓库” [2]。\n- **费曼角度**：以教代学的精髓在于，用大白话解释概念并接受**连环追问**时，隐藏的逻辑断层会立",
+          "usage": {
+            "prompt_tokens": 1272,
+            "completion_tokens": 3374,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 1272
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q10",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N06",
+            "N03",
+            "N22"
+          ],
+          "retrieved_keys": [
+            "N22",
+            "N03",
+            "N06"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "如果整理笔记时云端 LLM 吐出了带思考标签的残缺 JSON，或者问答时云端 Rerank 接口突然超时，这两条链路分别如何降级兜底且能用 0 Token 自动化测试验证？",
+          "retrieval_ms": 603,
+          "prepare_total_ms": 611,
+          "total_ms": 40819,
+          "rag_hits": 3,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 3.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 80.7,
+            "cited_count": 20,
+            "valid_cite_ratio": 95.0,
+            "reason": "三链路要点全覆盖且忠实；但出现[0]非法编号，引用略有瑕疵"
+          },
+          "answer_preview": "这两条链路其实共享同一套设计哲学：**云端依赖不可靠时，本地降级到“功能不中断、数据不丢失”的兜底路径；再用依赖注入 + 确定性 Mock，让所有降级分支都能 0 Token、可复现地回归验证**。下面分链路拆解。\n\n## 一、两条链路的降级兜底设计\n\n### 1. 整理链路：残缺 JSON → 三层防护 + 原文永不丢\n\n| 防护层 | 手段 | 作用 |\n|---|---|---|\n| 第一层 · 解析清洗 | `parse_json_object` | 自动剥离 `<think>` 思考块、Markdown 代码围栏，截取最外层花括号，先把“半残”救回可解析形态 [3] |\n| 第二层 · 结构强校验 | Pydantic v",
+          "usage": {
+            "prompt_tokens": 1027,
+            "completion_tokens": 3906,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 1027
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q11",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N17",
+            "N19",
+            "N03"
+          ],
+          "retrieved_keys": [
+            "N03",
+            "N17",
+            "N19"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "为什么把「零摩擦随手记」与「受控标签词表」结合起来，既能解决人性的记录阻力，又能提升后续两阶段 RAG 检索召回？",
+          "retrieval_ms": 663,
+          "prepare_total_ms": 685,
+          "total_ms": 38904,
+          "rag_hits": 3,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 3.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 19,
+            "valid_cite_ratio": 100.0,
+            "reason": "三要点全覆盖，因果链清晰；引用均对应来源，仅个别细节如阈值0.22略超证据"
+          },
+          "answer_preview": "## 一句话结论\n\n这对组合的本质是把「结构化成本」**从记录瞬间挪到异步整理与检索时刻**：零摩擦保证人愿意写，受控词表保证机器能检索——读写解耦，各取所需，互不拖累。\n\n---\n\n## 1. 写入侧：零摩擦解决“愿不愿意记”\n\n多数个人知识库失败，是因为在记录灵感的瞬间强迫用户分类、排版、打标、建链——认知摩擦一高，用户干脆停止记录，或沦为只收藏不消化的“松鼠党” [2]。所以录入环节必须做到 0 等待秒存进「待整理池」，不强求当下起标题、想标签 [2]。\n\n但这只解决了“写进去”，还没解决“取出来”。\n\n## 2. 索引侧：受控词表解决“标签熵增”\n\n零摩擦的另一面是熵增风险：放任自由打标（无论是用户随手打、还是模型自由发挥）",
+          "usage": {
+            "prompt_tokens": 975,
+            "completion_tokens": 3429,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 975
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q12",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N17",
+            "N19"
+          ],
+          "retrieved_keys": [
+            "N17"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我平时看到好文章总爱收藏，结果既懒得立刻归类，回头又发现同类标签建了一大堆重名的，根本查不到，有什么治本的工作流思路？",
+          "retrieval_ms": 674,
+          "prepare_total_ms": 685,
+          "total_ms": 14298,
+          "rag_hits": 1,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.5,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 1.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 85.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 5,
+            "valid_cite_ratio": 100.0,
+            "reason": "解耦与受控词表要点齐全，标签治理部分为通用补充但已声明，引用规范"
+          },
+          "answer_preview": "# 收藏吃灰 + 标签泛滥：治本思路是「读写解耦」\n\n你描述的其实是两个连锁问题：\n\n1. **录入时认知摩擦太高**——要求自己当场归类，于是干脆只收藏不整理；\n2. **整理时缺乏治理机制**——随手打标导致“读书笔记 / 读书 / 阅读 / books”这类重名标签堆积，检索失灵。\n\n## 核心原则：把「存」和「整」拆成两件事\n\n你遇到的困境根源，是在“记录灵感的瞬间”强迫自己完成分类、排版、打标等繁重工作——摩擦一高，要么停止记录，要么沦为只进不出的“松鼠党” [1]。\n\n更符合人性的做法是**读写解耦** [1]：\n\n- **录入阶段（零摩擦）**：所有文章先无脑丢进一个“待整理池”，不要求当场起标题、想标签，秒存即走；\n",
+          "usage": {
+            "prompt_tokens": 534,
+            "completion_tokens": 1004,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 534
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q13",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N22",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N22"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "不想每次改动代码都花真金白银调大模型接口，还想防止别人改代码悄悄把省钱机制搞坏，工程上应该怎么写测试？",
+          "retrieval_ms": 545,
+          "prepare_total_ms": 554,
+          "total_ms": 16483,
+          "rag_hits": 1,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.5,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 1.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 58.2,
+            "cited_count": 19,
+            "valid_cite_ratio": 68.4,
+            "reason": "忠实覆盖注入Mock与红线断言要点，仅个别[0][2]编号不合法，引用略扣分。"
+          },
+          "answer_preview": "# 0 Token 自动化回归测试方案\n\n你的两个诉求恰好对应这套方案的两条主线：**用确定性 Mock 替代真实 API 省钱**，用**红线断言守住省钱机制** [1]。\n\n---\n\n## 一、省钱核心：依赖注入 + 确定性 Mock\n\n### 1. 把大模型客户端抽象为可注入依赖\n\n不要在业务代码里硬编码 `LLMClient` 单例，而是将其作为构造参数注入，例如 `AppRuntime(llm_client=mock)`。这样：\n\n- **测试环境**：注入 Mock，跑测试不花一分钱 Token [1]\n- **生产环境**：注入真实客户端，代码路径完全一致，测试才有意义\n\n```python\n# 生产\nruntime ",
+          "usage": {
+            "prompt_tokens": 552,
+            "completion_tokens": 1400,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 552
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q14",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N13",
+            "N20",
+            "N24"
+          ],
+          "retrieved_keys": [],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我想把自己写的个人知识库软件打包发给朋友断网也能用，同时要保护好他们的私密密钥不被打印泄露，需要注意哪些坑？",
+          "retrieval_ms": 552,
+          "prepare_total_ms": 564,
+          "total_ms": 50143,
+          "rag_hits": 0,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 0.0
+          },
+          "judge": {
+            "faithfulness": 30.0,
+            "answer_relevancy": 50.0,
+            "comprehensiveness": 20.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 0,
+            "valid_cite_ratio": 100.0,
+            "reason": "未检索到来源却未诚实说明，通篇通用建议，未覆盖笔记要点（uvicorn日志、vendor本地化、审计脱敏）"
+          },
+          "answer_preview": "> 说明：本轮消息中未附带【知识图谱关联子图】与【知识库原文片段】，无法引用你已有的笔记内容，以下基于通用工程与安全实践整理，供你参考后拾取沉淀。\n\n## 一、打包离线分发的坑\n\n### 1. 依赖与运行时\n- **Python 系**（PyInstaller / Nuitka）：动态 `import`、隐藏依赖、数据文件最易漏包，务必在干净虚拟机上做“冷启动”验证，而不是只在自己开发机上试。\n- **Electron / Tauri**：依赖可打进 asar/bundle，但 asar 一解就开——**把客户端产物当成完全公开的东西来设计**，任何秘密放进去等于公开。\n- 若用到本地模型、全文检索词典、嵌入索引等资源，必须随包分发",
+          "usage": {
+            "prompt_tokens": 330,
+            "completion_tokens": 4129,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 330
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q15",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N05",
+            "N21"
+          ],
+          "retrieved_keys": [
+            "N05",
+            "N22"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "大模型胡说八道、把猜出来的关系当成板上钉钉的事实输出给用户，怎么从建库到前端展示全链路遏制？",
+          "retrieval_ms": 615,
+          "prepare_total_ms": 631,
+          "total_ms": 22031,
+          "rag_hits": 2,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.5,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 2.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 77.3,
+            "cited_count": 11,
+            "valid_cite_ratio": 90.9,
+            "reason": "忠实覆盖三档置信度、行内引用、评测闭环等要点，引用基本合理，但出现编号[0]属小瑕疵。"
+          },
+          "answer_preview": "遏制「把推测说成铁证」的核心思路是：**在每条知识上打上“证据强度”标签，让检索、生成、展示每一层都尊重这个标签，最后用工程测试锁死整套约束不被迭代改坏**。按你笔记里的方案，全链路可以拆成五道防线：\n\n## 1. 建库抽取：强制三档置信度分级\n\n知识图谱抽取天然包含隐含推理，若把所有关系边一视同仁喂给回答模型，大模型极易把推测说成铁证 [1]。因此在抽取阶段就强制每条边标注置信度：\n\n| 档位 | 含义 |\n|---|---|\n| `EXTRACTED` | 原文明确陈述 |\n| `INFERRED` | 基于语义合理推断 |\n| `AMBIGUOUS` | 猜测、待验证 |\n\n这样“确定性”从数据源头就被结构化地保留了，而不是在",
+          "usage": {
+            "prompt_tokens": 769,
+            "completion_tokens": 1885,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 769
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q16",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N01",
+            "N04",
+            "N09",
+            "N10",
+            "N17",
+            "N23"
+          ],
+          "retrieved_keys": [
+            "N01",
+            "N17"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "通览我全部笔记，这套个人知识系统为了「降低 Token 成本与检索延迟」，从录入、整理到问答一共设计了哪几道关键防线？",
+          "retrieval_ms": 733,
+          "prepare_total_ms": 746,
+          "total_ms": 34725,
+          "rag_hits": 2,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.3333,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 2.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 75.0,
+            "comprehensiveness": 55.0,
+            "citation_accuracy": 68.0,
+            "cited_count": 15,
+            "valid_cite_ratio": 80.0,
+            "reason": "录入/整理/问答三防线忠实有据，但漏检索层NumPy粗排及hash增量等要点，仅覆盖约半数gold"
+          },
+          "answer_preview": "# 全链路「降 Token 成本与延迟」的三道防线\n\n通览你的两条核心笔记，这套系统把「省钱 + 提速」的目标拆到了数据流的**录入 → 整理 → 问答**三个阶段，形成层层设防：\n\n| 防线 | 阶段 | 核心机制 | 收益 |\n|---|---|---|---|\n| ① 零摩擦秒存 | 录入 | 「待整理池」直存随想，录入瞬间不做任何重型加工 | 录入侧零 Token 开销、零等待 [2] |\n| ② 延迟批整理 | 整理 | 攒批后由 Agent 异步集中提炼标题、标签、图谱入网 | 摊薄处理成本，产出结构化图谱 [2] |\n| ③ 三明治 Prompt | 问答 | 固定前缀锁死 `messages[0]`，动态召回只塞末条",
+          "usage": {
+            "prompt_tokens": 758,
+            "completion_tokens": 3082,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 758
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q17",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N08",
+            "N09",
+            "N12"
+          ],
+          "retrieved_keys": [],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "综合我笔记里提到的本地单机方案和企业分布式方案，数据规模从百级、万级一路涨到千万级时，存储与检索架构应该如何演进？",
+          "retrieval_ms": 685,
+          "prepare_total_ms": 693,
+          "total_ms": 33642,
+          "rag_hits": 0,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 0.0
+          },
+          "judge": {
+            "faithfulness": 30.0,
+            "answer_relevancy": 40.0,
+            "comprehensiveness": 25.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 0,
+            "valid_cite_ratio": 100.0,
+            "reason": "未命中笔记却未明确拒答，改用通用知识作答，偏离笔记中的SQLite WAL、NumPy、Qdrant、pgvector、Milvus等要点"
+          },
+          "answer_preview": "> **检索说明**：本轮对话中未命中你知识库里的具体笔记片段或图谱关联子图（如 SQLite、MySQL、Elasticsearch 等相关笔记未被召回），因此以下内容基于通用架构知识为你梳理。若你笔记中有对应的具体实现细节，欢迎补充上下文后我再结合原文串联；觉得有用也可一键「拾取成笔记」沉淀。\n\n---\n\n# 数据规模四级跳：存储与检索架构演进路线\n\n## 一、总览对照表\n\n| 数据规模 | 存储形态 | 检索方式 | 核心矛盾 | 代表技术 |\n|---|---|---|---|---|\n| 百级（~千） | 文件（JSON/CSV）或嵌入式库 | 内存线性遍历 | 几乎没有 | JSON、SQLite |\n| 万级（1w~1",
+          "usage": {
+            "prompt_tokens": 335,
+            "completion_tokens": 2722,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 335
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q18",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N02",
+            "N06",
+            "N07",
+            "N11",
+            "N21",
+            "N22"
+          ],
+          "retrieved_keys": [
+            "N07"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "总结我关于 AI Agent 工程架构的所有笔记，一个稳健的生产级 Agent 在编排、工具扩展、流式通信和质量评测上分别应遵循哪些核心设计？",
+          "retrieval_ms": 569,
+          "prepare_total_ms": 579,
+          "total_ms": 23203,
+          "rag_hits": 1,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.1667,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 1.0
+          },
+          "judge": {
+            "faithfulness": 65.0,
+            "answer_relevancy": 75.0,
+            "comprehensiveness": 40.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 5,
+            "valid_cite_ratio": 100.0,
+            "reason": "仅工具扩展有笔记支撑，其余三维度用通用实践补充，未覆盖LangGraph/SSE/评测等要点"
+          },
+          "answer_preview": "先说明一下检索情况：本轮针对「AI Agent 工程架构」的知识库检索中，**仅命中一篇与工具扩展相关的笔记** [1]，其余三个维度暂未在知识库中找到对应笔记。下面我先依据已有笔记串联作答，再结合通用工程实践诚实补充，方便你后续将补充内容「拾取成笔记」沉淀。\n\n## 一、编排\n\n- **规划循环**：采用 Plan → Act → Observe → Reflect 的迭代结构，让 Agent 具备「先拆解、再执行、可反思修正」的能力，而非一次性生成。\n- **状态与上下文管理**：会话状态外部化持久化；对上下文窗口做预算控制（摘要压缩、关键信息置顶）；长任务设置检查点以便恢复。\n- **失败处理**：工具调用失败时设计重试、超时",
+          "usage": {
+            "prompt_tokens": 494,
+            "completion_tokens": 2109,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 494
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q19",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N14",
+            "N15",
+            "N16",
+            "N17",
+            "N18",
+            "N04"
+          ],
+          "retrieved_keys": [],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "跨越我的「读书与复盘」和「AI 工程」两类笔记，认知科学里的记忆规律是如何直接映射到软件架构设计中的？请系统串联。",
+          "retrieval_ms": 590,
+          "prepare_total_ms": 609,
+          "total_ms": 47499,
+          "rag_hits": 0,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 0.0
+          },
+          "judge": {
+            "faithfulness": 30.0,
+            "answer_relevancy": 40.0,
+            "comprehensiveness": 20.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 0,
+            "valid_cite_ratio": 100.0,
+            "reason": "诚实声明检索未命中且未伪造引用，但通篇用通用知识替代个人笔记，未覆盖任何gold要点，答非所问"
+          },
+          "answer_preview": "## 〇、先说明本轮检索情况\n\n本轮你的消息中未附上【知识图谱关联子图】与【知识库原文片段】，属于**检索未命中**的情况。因此下面基于通用知识为你做系统串联，**暂不添加来源徽标**（不编造来源编号）。等你后续在「朝花夕拾」中检索到具体笔记片段，或补充提供原文，我可以精确对齐你的原始表述并标注可溯源引用。\n\n---\n\n## 一、总览映射表\n\n| 认知科学记忆规律 | 核心含义 | 软件架构映射 |\n|---|---|---|\n| 工作记忆容量有限（$7\\pm2$，现代修正约 $4\\pm1$ 个组块） | 人脑同实时可操纵的信息极少 | 模块化、单一职责、DDD 限界上下文 |\n| 组块化 | 将碎片打包成高密度单元 | 抽象、封装",
+          "usage": {
+            "prompt_tokens": 333,
+            "completion_tokens": 3807,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 333
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q20",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "根据我的笔记，我总结的「Neo4j Cypher 千万级图查询调优三原则」具体是哪三条？",
+          "retrieval_ms": 661,
+          "prepare_total_ms": 670,
+          "total_ms": 18265,
+          "rag_hits": 0,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 0.0,
+            "zero_false_positive": 1.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 85.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 100.0,
+            "cited_count": 0,
+            "valid_cite_ratio": 100.0,
+            "reason": "诚实说明笔记未命中，未伪造引用；但补充通用框架略偏离拒答定位"
+          },
+          "answer_preview": "## 先说明一下情况\n\n本轮检索中，你的知识库**未命中**与「Neo4j Cypher 千万级图查询调优」相关的笔记原文或图谱关联子图（也可能是该笔记用了不同的关键词表述，或尚未被索引覆盖）。为了不替你“编造”你自己的总结，我先诚实告知这一点，并结合通用实践给出一个常见框架，供你对照确认。\n\n## 千万级图查询调优的通用三原则\n\n### 1️⃣ 起点定位：索引优先，拒绝全图扫描\n\n- `MATCH` 的起始节点务必通过索引定位，如 `MATCH (n:User {userId: $id})`，避免从标签级别展开；\n- 千万级节点下，无索引起点意味着全库扫描，代价不可接受；\n- 用 `PROFILE` 验证执行计划中出现的是 `No",
+          "usage": {
+            "prompt_tokens": 328,
+            "completion_tokens": 1516,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 328
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q21",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我的笔记里记录的 Kubernetes StatefulSet 跨可用区容灾以及 Raft 选主超时参数建议值是多少？",
+          "retrieval_ms": 749,
+          "prepare_total_ms": 761,
+          "total_ms": 20860,
+          "rag_hits": 0,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 0.0,
+            "zero_false_positive": 1.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 85.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 100.0,
+            "cited_count": 0,
+            "valid_cite_ratio": 100.0,
+            "reason": "诚实声明笔记未命中，通用补充未冒充笔记内容，无伪造引用"
+          },
+          "answer_preview": "# 关于您的查询\n\n本轮对话中**没有检索到**您知识库里与「StatefulSet 跨可用区容灾」「Raft 选主超时参数」匹配的笔记原文片段或图谱关联子图，因此无法直接给出您笔记中记录的具体数值。以下先基于通用最佳实践补充一份参考答案，您可以对照核对，若与笔记一致可直接「拾取成笔记」沉淀。\n\n---\n\n## 一、StatefulSet 跨可用区容灾的通用建议\n\n### 1. Pod 分散策略（二选一或组合使用）\n\n**拓扑分布约束（推荐）：**\n\n```yaml\ntopologySpreadConstraints:\n- maxSkew: 1\n  topologyKey: topology.kubernetes.io/zone\n ",
+          "usage": {
+            "prompt_tokens": 327,
+            "completion_tokens": 1853,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 327
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q22",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我在笔记里写的「LoRA 微调 Qwen-72B 时的最优 rank、alpha 与学习率实验对比数据」结论是什么？",
+          "retrieval_ms": 666,
+          "prepare_total_ms": 701,
+          "total_ms": 15511,
+          "rag_hits": 0,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 0.0,
+            "zero_false_positive": 1.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 85.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 100.0,
+            "cited_count": 0,
+            "valid_cite_ratio": 100.0,
+            "reason": "诚实说明笔记库无记录，未编造实验数据；补充通用知识已明确标注为社区经验而非笔记结论，切题稍显冗长"
+          },
+          "answer_preview": "# 检索结果说明\n\n很抱歉，本轮在您的知识库中**未能检索到**与「LoRA 微调 Qwen-72B 超参实验对比」直接匹配的笔记片段或图谱关联子图，因此无法为您回溯当时的实验结论。可能的原因包括：\n\n- 相关笔记使用了不同的关键词（如 `rank`、`r=64`、`lora_alpha`、`QLoRA`、`超参搜索` 等）\n- 笔记散落在多个文档中，未建立与「Qwen-72B」「LoRA」节点之间的图谱关联\n- 数据可能记录在实验日志、表格附件而非正文笔记中\n\n建议您尝试用「Qwen + 超参数」「QLoRA 实验」等关键词二次检索，或检查对应笔记的标签与双向链接。\n\n---\n\n# 通用知识补充（供参考与沉淀）\n\n在您的实验结论找",
+          "usage": {
+            "prompt_tokens": 330,
+            "completion_tokens": 1267,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 330
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q23",
+          "category": "multiturn_coref",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N06"
+          ],
+          "retrieved_keys": [
+            "N04",
+            "N06",
+            "N19"
+          ],
+          "matched_tags": [],
+          "rewritten": true,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "增量整理笔记抽取环节中LLM输出含思考标签的畸形JSON如何容错处理",
+          "retrieval_ms": 545,
+          "prepare_total_ms": 1912,
+          "total_ms": 10572,
+          "rag_hits": 3,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 0.5,
+            "full_coverage": 1.0,
+            "retrieved_count": 3.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 9,
+            "valid_cite_ratio": 100.0,
+            "reason": "三层防护与降级链条完整忠实，引用[2]支撑到位；[1]处matched_existing_id属合理延伸"
+          },
+          "answer_preview": "这个问题在系统里已经有一套「三层防护」兜底方案，核心思路是：**清洗 → 强校验 → 带报错自纠重试**，实在救不回来就降级保原文 [2]。\n\n## 三层防护机制\n\n| 层级 | 手段 | 解决的问题 |\n|---|---|---|\n| ① 清洗层 | `parse_json_object` 解析器 | 剥离 `<think>` 思考标签、Markdown 代码围栏，截取最外层花括号之间的内容 [2] |\n| ② 校验层 | Pydantic v2 模型 `NoteExtractionResult` | 对字段类型、必填项做结构强校验，畸形但“看起来像 JSON”的输出也拦得住 [2] |\n| ③ 重试层 | LangGraph 条",
+          "usage": {
+            "prompt_tokens": 1043,
+            "completion_tokens": 683,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 1043
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q24",
+          "category": "multiturn_coref",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N23",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N23",
+            "N01"
+          ],
+          "matched_tags": [],
+          "rewritten": true,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "知识图谱社区检测重算的随机性如何破坏 DeepSeek 前缀缓存的三明治 Prompt 省钱机制",
+          "retrieval_ms": 555,
+          "prepare_total_ms": 1910,
+          "total_ms": 10044,
+          "rag_hits": 2,
+          "kg_edge_hits": 0,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 2.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 42.5,
+            "cited_count": 6,
+            "valid_cite_ratio": 50.0,
+            "reason": "准确指出Louvain随机性及seed=42+确定性排序，链路清晰；仅messages[0]等编号易被误读为引用"
+          },
+          "answer_preview": "## 答案：Louvain 社区划分的随机游走没锁死\n\n你的笔记里明确记录了这个连锁坑——**Louvain 算法本身带随机游走探索**，若不显式控制随机性，每次重算社区时全局图谱地图的字序都会漂移，前缀缓存就此击穿 [1]。\n\n### 击穿链路\n\n```\nLouvain 随机游走（未固定种子）\n    ↓\n社区划分结果虽结构相同，但成员归属/输出顺序漂移\n    ↓\n生成的【全局图谱地图】文本字序变化\n    ↓\nmessages[0] 不再逐字节一致\n    ↓\nDeepSeek Prefix Caching 命中率暴跌 → 省钱机制失效\n```\n\n### 你的笔记给出的两个必备防护 [1]\n\n| 防护措施 | 具体做法 |\n|",
+          "usage": {
+            "prompt_tokens": 889,
+            "completion_tokens": 689,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 889
+          },
+          "error": ""
+        }
+      ],
+      "kg_only": [
+        {
+          "qid": "Q01",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N08"
+          ],
+          "retrieved_keys": [
+            "N13",
+            "N24",
+            "N10"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "在本地 FastAPI 服务里使用 SQLite 时，哪两个 PRAGMA 配置是防止读写锁冲突和保证删除级联清理的底线？",
+          "retrieval_ms": 187,
+          "prepare_total_ms": 194,
+          "total_ms": 25271,
+          "rag_hits": 0,
+          "kg_edge_hits": 13,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 3.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 2,
+            "valid_cite_ratio": 100.0,
+            "reason": "准确回答两个PRAGMA并说明机制，引用[3]支撑级联清理，[2]关联审计日志稍显牵强但未伪造。"
+          },
+          "answer_preview": "# 本地 SQLite 的两个底线 PRAGMA\n\n| 目标 | PRAGMA | 生效范围 |\n|---|---|---|\n| 防止读写锁冲突 | `PRAGMA journal_mode=WAL` | 数据库文件级（一次设置持久生效，但建议建连时确认） |\n| 保证删除级联清理 | `PRAGMA foreign_keys=ON` | **单连接级（每次建连都必须执行）** |\n\n---\n\n## 1. `PRAGMA journal_mode=WAL` —— 引擎层解决读写互斥\n\n- SQLite 默认的 rollback journal（DELETE 模式）下，**写锁独占**：写入时读操作被阻塞，FastAPI 多线程并发下",
+          "usage": {
+            "prompt_tokens": 2893,
+            "completion_tokens": 2466,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2893
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q02",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N09"
+          ],
+          "retrieved_keys": [
+            "N09",
+            "N03",
+            "N13",
+            "N12"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "单机万级 1024 维切片下，内存 NumPy 向量粗排为什么要用 np.argpartition 而不是 argsort，大约占多少内存？",
+          "retrieval_ms": 374,
+          "prepare_total_ms": 383,
+          "total_ms": 22657,
+          "rag_hits": 0,
+          "kg_edge_hits": 13,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 4.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 6,
+            "valid_cite_ratio": 100.0,
+            "reason": "忠实覆盖全部要点，引用[1][2][4]均对应来源，仅[4]的Milvus架构细节略超证据。"
+          },
+          "answer_preview": "## 一、为什么用 `np.argpartition` 而不是 `argsort`\n\n核心原因：**Top-K 检索只需要\"找出最大的 K 个\"，不需要\"全量排好序\"**，而 `argsort` 做的正是后者，属于浪费。\n\n| 方案 | 算法 | 平均时间复杂度 | 做了多少多余工作 |\n|---|---|---|---|\n| `np.argsort(sims)[::-1][:k]` | 全量排序（timsort/introsort） | $O(N \\log N)$ | 对 $N-k$ 个无关元素也排了序 |\n| `np.argpartition(sims, -k)[-k:]` | introselect 局部选择 | $O(N)$",
+          "usage": {
+            "prompt_tokens": 3093,
+            "completion_tokens": 2153,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3093
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q03",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N13"
+          ],
+          "retrieved_keys": [
+            "N13",
+            "N20"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "用 PyInstaller --noconsole 模式打包 FastAPI + pywebview 桌面应用时，为什么启动会闪退以及关窗为什么会卡死？",
+          "retrieval_ms": 191,
+          "prepare_total_ms": 210,
+          "total_ms": 23821,
+          "rag_hits": 0,
+          "kg_edge_hits": 12,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 2.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 11,
+            "valid_cite_ratio": 100.0,
+            "reason": "两个崩溃点因果链与修复完整准确；末尾离线vendor段引用[1][2]与论点关联较弱，略有张冠李戴"
+          },
+          "answer_preview": "# 问题定位：`--noconsole` 带来的两个典型崩溃点\n\n这两个问题的共同背景是：`--noconsole` 隐藏控制台后，**进程运行环境发生了本质变化**——`sys.stdout` 变为 `None`，且 GUI 事件循环与 uvicorn 后台线程的生命周期不再有自然的退出协调。你的笔记《PyInstaller 无控制台模式打包 FastAPI 桌面应用的两个典型崩溃点》对此已有完整记录 [1]。\n\n---\n\n## 崩溃点一：启动闪退 —— uvicorn stdout None\n\n**因果链**：\n\n1. PyInstaller 以 `--noconsole` 打包后，Windows 不再为进程分配控制台，`sys",
+          "usage": {
+            "prompt_tokens": 2723,
+            "completion_tokens": 2294,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2723
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q04",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N20"
+          ],
+          "retrieved_keys": [
+            "N21",
+            "N23",
+            "N01",
+            "N22",
+            "N20",
+            "N13"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "在纯原生前端同时渲染 Markdown 和 LaTeX 公式时，如何防止类似“费用 $100 到 $200”被误识别成数学公式并杜绝 XSS？",
+          "retrieval_ms": 217,
+          "prepare_total_ms": 223,
+          "total_ms": 135249,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 0.2,
+            "full_coverage": 1.0,
+            "retrieved_count": 6.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 60.0,
+            "cited_count": 2,
+            "valid_cite_ratio": 100.0,
+            "reason": "技术方案正确且覆盖要点，但引用[1][4]与内容无关，属张冠李戴。"
+          },
+          "answer_preview": "# 防货币符误判 + 杜绝 XSS：一条顺序固定的渲染管线\n\n## 一、风险从哪来\n\n- **定界符歧义**：单个 `$` 既是行内公式定界符又是美元符号，`费用 $100 到 $200` 天然长得像 `$...$` 公式；\n- **注入面**：笔记 / LLM 原文直接 `innerHTML` 渲染，`<script>`、`onerror` 等会随 Markdown 混入；\n- **解析脆弱性**：手写正则解析 Markdown（表格、嵌套列表）极易碎，应交给专用解析库。\n\n## 二、四道防线，顺序不可颠倒\n\n```\n原文 ─▶ ① 代码先行保护 ─▶ ② marked 解析 ─▶ ③ DOMPurify 净化 ─▶ ④ KaTe",
+          "usage": {
+            "prompt_tokens": 3230,
+            "completion_tokens": 13318,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3230
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q05",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N02"
+          ],
+          "retrieved_keys": [
+            "N22",
+            "N02",
+            "N04",
+            "N06",
+            "N11",
+            "N13"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "为什么 LangGraph 的 SqliteSaver 在 FastAPI 异步路由里不能直接 ainvoke，项目里是怎么拆分解决的？",
+          "retrieval_ms": 228,
+          "prepare_total_ms": 234,
+          "total_ms": 18173,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 0.5,
+            "full_coverage": 1.0,
+            "retrieved_count": 6.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 77.9,
+            "cited_count": 12,
+            "valid_cite_ratio": 91.7,
+            "reason": "三要点全覆盖、机制准确；但含少量通用原理补充及[0]非法编号，引用略有瑕疵"
+          },
+          "answer_preview": "# SqliteSaver 异步调用冲突与「双图拆分」解法\n\n## 一、问题根源：SqliteSaver 是纯同步检查点器\n\nLangGraph 编排多轮问答 Agent 时，通过 checkpointer 保存对话状态，而 `langgraph-checkpoint-sqlite` 提供的 **SqliteSaver 是纯同步实现**，本身不支持异步调用 [2]。因此在 FastAPI 的 `async def` 路由里，直接对绑定了 SqliteSaver 的编译图执行 `ainvoke()` 会踩坑：\n\n- 要么**触发不支持异步调用的异常**；\n- 要么内部退化到线程池执行，**阻塞事件循环**，拖垮整个 SSE 流式问答服",
+          "usage": {
+            "prompt_tokens": 3226,
+            "completion_tokens": 1672,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3226
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q06",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N23",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N21",
+            "N23",
+            "N01",
+            "N22",
+            "N04",
+            "N10",
+            "N17",
+            "N05",
+            "N14"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "为什么知识图谱做 Louvain 社区划分时不固定随机种子，会间接导致 DeepSeek API 费用暴涨和首字变慢？",
+          "retrieval_ms": 219,
+          "prepare_total_ms": 226,
+          "total_ms": 31813,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 0.5,
+            "full_coverage": 1.0,
+            "retrieved_count": 9.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 63.8,
+            "cited_count": 20,
+            "valid_cite_ratio": 75.0,
+            "reason": "因果链完整忠实，覆盖全部要点；但存在[0]无效引用，且部分引用未精确对应来源。"
+          },
+          "answer_preview": "# 为什么 Louvain 不固定种子会“悄悄”烧钱又变慢？\n\n**一句话因果链**：不固定 seed → Louvain 每次划分结果字序漂移 → 钉在 `messages[0]` 顶部的全局图谱地图不再逐字节一致 → DeepSeek 前缀缓存命中率暴跌 → 输入 Token 从约 1 折变回全价计费、首字延迟（TTFT）上升。\n\n---\n\n## 因果链逐步拆解\n\n### 1️⃣ 前提：全局地图住在 `messages[0]`\n\n你的系统在每次增量并图完成后，会在内存中以零 Token 成本运行 NetworkX 的 Louvain 算法划分主题社区，并生成约千字的浓缩【全局图谱地图】，固化在问答 system prompt 顶",
+          "usage": {
+            "prompt_tokens": 3193,
+            "completion_tokens": 3251,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3193
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q07",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N16",
+            "N14",
+            "N04",
+            "N10"
+          ],
+          "retrieved_keys": [
+            "N16",
+            "N14",
+            "N04",
+            "N23",
+            "N10",
+            "N17",
+            "N05",
+            "N15"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "认知心理学中的「图式同化」和卢曼「卡片盒原子化原则」，在我们的个人知识图谱技术实现上分别对应哪两个核心机制？",
+          "retrieval_ms": 167,
+          "prepare_total_ms": 173,
+          "total_ms": 16703,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 8.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 14,
+            "valid_cite_ratio": 100.0,
+            "reason": "准确对应两机制，引用合理，覆盖要点，仅个别细节（如回滚）未直接见于来源但属合理延伸。"
+          },
+          "answer_preview": "# 两个机制的一一对应\n\n根据你的知识图谱，这两组「认知原理 → 技术机制」的同构关系在笔记中已有明确沉淀：\n\n| 认知原理 | 对应技术机制 | 图谱关系类型 |\n|---|---|---|\n| 皮亚杰「图式同化」 | **实体词典约束抽取** | EXTRACTED（同构于）[1] |\n| 卢曼「笔记原子化原则」 | **增量知识图谱**（单篇粒度增量修订 + 精准回滚） | EXTRACTED（支撑）[2] |\n\n---\n\n## 一、图式同化 → 实体词典约束抽取\n\n皮亚杰指出，人脑并非按线性文件夹存储信息，而是维护一张由**概念节点与关联边**组成的语义网络，新知识必须挂接到已有图式节点上才能留存 [1]。这条边在你的图谱中",
+          "usage": {
+            "prompt_tokens": 3166,
+            "completion_tokens": 1698,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3166
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q08",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N10",
+            "N08",
+            "N04"
+          ],
+          "retrieved_keys": [
+            "N10",
+            "N04",
+            "N23",
+            "N17",
+            "N05",
+            "N14",
+            "N15"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "当我修改了一篇已经整理过的笔记内容并再次点击「整理」时，底层如何协同 SQLite、内存索引和溯源表做到精准更新又不误伤其他笔记共享的概念？",
+          "retrieval_ms": 198,
+          "prepare_total_ms": 205,
+          "total_ms": 56271,
+          "rag_hits": 0,
+          "kg_edge_hits": 10,
+          "ir": {
+            "recall_at_5": 0.6667,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 7.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 15,
+            "valid_cite_ratio": 100.0,
+            "reason": "忠实于检索证据，覆盖全部要点，引用合理；仅对INFERRED边稍作说明，无伤大雅。"
+          },
+          "answer_preview": "# 修改已整理笔记后的精准更新链路\n\n整个过程可以概括为一条「**状态机圈定 → 先减（外科手术式回滚）→ 后加（词典约束重抽取）→ 内存索引刷新**」的流水线：\n\n```\n编辑保存 ──hash变化──▶ dirty ──点击「整理」──▶ 溯源表拆除旧贡献\n        ──▶ 词典约束重新抽取挂接 ──▶ 并图 + 内存刷新 ──▶ 状态回到 organized\n```\n\n## 一、触发与圈定：content_hash 状态机只认「这一篇」\n\n- `notes` 表为每篇笔记保存标题+正文的 MD5 `content_hash` 与 `sync_status`（pending / organized / dirty）；你修改",
+          "usage": {
+            "prompt_tokens": 2757,
+            "completion_tokens": 5354,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2757
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q09",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N15",
+            "N18",
+            "N05"
+          ],
+          "retrieved_keys": [
+            "N18",
+            "N05",
+            "N15",
+            "N20",
+            "N17"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "从「提取练习效应」和「费曼学习法」的角度看，为什么这个软件既要支持多轮追问问答，又要设计「一键拾取回答成笔记」和「行内来源引用」？",
+          "retrieval_ms": 277,
+          "prepare_total_ms": 283,
+          "total_ms": 24567,
+          "rag_hits": 0,
+          "kg_edge_hits": 16,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 5.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 14,
+            "valid_cite_ratio": 100.0,
+            "reason": "准确整合三要点，引用合理；但末尾提及图谱中不存在的边，略有瑕疵。"
+          },
+          "answer_preview": "这三个功能看似分散，实际上共同拼成了「**提取 → 校验 → 沉淀**」的完整学习闭环：多轮追问制造提取，行内引用保证提取材料真实可靠，一键拾取把提取产物落袋为安。下面分层拆解。\n\n## 一、多轮追问问答：制造「提取」，而非「重读」\n\n**提取练习效应**是这一设计的认知心理学根基：对照实验证实，主动检索并重建知识线索，比重复阅读更能加固长期记忆 [3]。反过来说，反复通读原文、荧光笔划重点只能制造「**流畅性错觉**」——感觉眼熟 ≠ 真正掌握 [3]。\n\n多轮追问问答在软件里扮演的角色是：\n\n- **强制检索重建**：每一次提问都迫使你从记忆中调取、重组知识线索，而非被动接受信息 [3]。\n- **苏格拉底式对话伙伴**：费曼学",
+          "usage": {
+            "prompt_tokens": 3005,
+            "completion_tokens": 2623,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3005
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q10",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N06",
+            "N03",
+            "N22"
+          ],
+          "retrieved_keys": [
+            "N22",
+            "N03",
+            "N06",
+            "N02",
+            "N04",
+            "N11"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "如果整理笔记时云端 LLM 吐出了带思考标签的残缺 JSON，或者问答时云端 Rerank 接口突然超时，这两条链路分别如何降级兜底且能用 0 Token 自动化测试验证？",
+          "retrieval_ms": 186,
+          "prepare_total_ms": 192,
+          "total_ms": 37527,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 6.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 85.0,
+            "citation_accuracy": 74.7,
+            "cited_count": 15,
+            "valid_cite_ratio": 93.3,
+            "reason": "覆盖三条链路要点，但思考标签剥离细节为通用补充，且引用[0]不合法，降级回bge-m3余弦未明确。"
+          },
+          "answer_preview": "# 两条链路的降级兜底设计与 0 Token 测试验证\n\n这两条链路恰好对应你知识库中“容错降级”与“依赖注入 Mock 测试”两大主题的交汇处，下面分开拆解。\n\n---\n\n## 一、整理链路：残缺 JSON 的三级防线\n\n针对云端 LLM 吐出带 `<think>` 思考标签的残缺 JSON，你的笔记记录了一套逐级兜底架构：\n\n1. **第一级：清洗 + Pydantic 强校验**。对原始输出做结构化强校验，不合法立即拦截 [3]。至于思考标签剥离、代码围栏提取的具体实现细节，知识库片段中未见明确记录，结合通用实践补充：先剥除 `<think>...</think>` 区块、再提取 JSON 围栏、最后才交给校验器。\n\n2. *",
+          "usage": {
+            "prompt_tokens": 3414,
+            "completion_tokens": 4070,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3414
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q11",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N17",
+            "N19",
+            "N03"
+          ],
+          "retrieved_keys": [
+            "N17",
+            "N18",
+            "N19",
+            "N04",
+            "N23",
+            "N10",
+            "N16",
+            "N05",
+            "N14"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "为什么把「零摩擦随手记」与「受控标签词表」结合起来，既能解决人性的记录阻力，又能提升后续两阶段 RAG 检索召回？",
+          "retrieval_ms": 209,
+          "prepare_total_ms": 215,
+          "total_ms": 26746,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.6667,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 9.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 80.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 11,
+            "valid_cite_ratio": 100.0,
+            "reason": "机制忠实且引用规范，但bge-m3/reranker选型未在证据中，属通用知识补充，略降忠实度"
+          },
+          "answer_preview": "## 一句话总览\n\n这两个机制分别守住知识流的**入口**与**出口**：零摩擦随手记解决「记不进来」的人性问题，受控词表解决「存了之后找不回、串不起来」的检索问题——前者保证数据**进得来**，后者保证数据**长得连、召得回**。\n\n---\n\n## 一、人性侧：零摩擦录入降低认知摩擦\n\n- 记录瞬间的分类、排版、打标、建链负担被称为**认知摩擦**，一旦过高，用户会停止记录，或沦为「只收藏不消化」的松鼠党——这条因果链在你的笔记中有明确记录。\n- **读写解耦工作流**的对策是：平时用零等待的「待整理池」秒存随想，不强求当下起标题、想标签；复盘时再由 Agent 异步批处理集中完成标题提炼、标签归类与图谱入网 [1]。\n- 需要注",
+          "usage": {
+            "prompt_tokens": 3236,
+            "completion_tokens": 2374,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3236
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q12",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N17",
+            "N19"
+          ],
+          "retrieved_keys": [
+            "N17",
+            "N19",
+            "N18"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我平时看到好文章总爱收藏，结果既懒得立刻归类，回头又发现同类标签建了一大堆重名的，根本查不到，有什么治本的工作流思路？",
+          "retrieval_ms": 201,
+          "prepare_total_ms": 207,
+          "total_ms": 19143,
+          "rag_hits": 0,
+          "kg_edge_hits": 8,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 3.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 7,
+            "valid_cite_ratio": 100.0,
+            "reason": "两要点全覆盖，引用编号均合法对应；仅个别细节（如自动补全、matched_existing_id）略超证据范围"
+          },
+          "answer_preview": "# 治本思路：先看病根，再开方子\n\n你描述的其实是同一个病根的**两个症状**：\n\n| 症状 | 图谱中的失败模式 | 根因 |\n|---|---|---|\n| 只收藏、不消化 | 松鼠党陷阱 | 录入瞬间认知摩擦过高 |\n| 标签重名一大堆、查不到 | 标签碎片化（LLM/大模型/大语言模型并存） | 自由打标无复用约束 |\n\n两者都源于**「录入时强迫你做整理决策」**这个反人性设计——摩擦一高，你要么干脆不记，要么先囤着再说，于是吃灰和碎片标签同时发生 `[1]`。\n\n---\n\n## 一、录入端：读写解耦，把整理从「当下」挪走\n\n治本的第一刀是**解耦「写」与「读」**：\n\n- **写（录入）**：零摩擦、0 等待，随想直接丢",
+          "usage": {
+            "prompt_tokens": 2481,
+            "completion_tokens": 1597,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2481
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q13",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N22",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N22",
+            "N01",
+            "N23",
+            "N02",
+            "N24",
+            "N21"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "不想每次改动代码都花真金白银调大模型接口，还想防止别人改代码悄悄把省钱机制搞坏，工程上应该怎么写测试？",
+          "retrieval_ms": 195,
+          "prepare_total_ms": 203,
+          "total_ms": 22086,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 6.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 68.6,
+            "cited_count": 21,
+            "valid_cite_ratio": 76.2,
+            "reason": "覆盖全部要点，引用基本准确，个别编号[0]为格式瑕疵，整体忠实且切题。"
+          },
+          "answer_preview": "# 零成本回归 + 红线守护：工程化测试方案\n\n你的两个诉求正好对应两条互补的测试策略：**用依赖注入 + 确定性 Mock 实现 0 Token 全链路回归**，以及**用红线断言把前缀缓存这类“省钱机制”锁死**。\n\n---\n\n## 一、核心思路：把 LLM 抽象为可注入依赖\n\n不要让业务代码直接 new 一个云端客户端，而是把它抽象为构造参数注入。测试时传入确定性 Mock，生产时注入真实客户端：\n\n```python\n# 生产环境\nruntime = AppRuntime(llm_client=DeepSeekClient(api_key=...))\n\n# 测试环境：确定性 Mock，0 Token、可复现\nmock = M",
+          "usage": {
+            "prompt_tokens": 3232,
+            "completion_tokens": 2141,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3232
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q14",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N13",
+            "N20",
+            "N24"
+          ],
+          "retrieved_keys": [
+            "N06",
+            "N17",
+            "N24",
+            "N22",
+            "N02",
+            "N04",
+            "N11",
+            "N18"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我想把自己写的个人知识库软件打包发给朋友断网也能用，同时要保护好他们的私密密钥不被打印泄露，需要注意哪些坑？",
+          "retrieval_ms": 180,
+          "prepare_total_ms": 187,
+          "total_ms": 76793,
+          "rag_hits": 0,
+          "kg_edge_hits": 16,
+          "ir": {
+            "recall_at_5": 0.3333,
+            "mrr": 0.3333,
+            "full_coverage": 0.0,
+            "retrieved_count": 8.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 80.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 6,
+            "valid_cite_ratio": 100.0,
+            "reason": "覆盖密钥脱敏与Mock回归要点，打包细节为通用经验补充，引用[3][4]合理但未覆盖全部gold要点。"
+          },
+          "answer_preview": "先把预期对齐一下：「断网可用」指的是本地检索、图谱浏览、笔记编辑完全离线自洽；而接入 DeepSeek 等云端模型的问答功能仍需联网 + 朋友自己的 API Key——所以「密钥保护」和「离线打包」必须在同一次交付里一起设计。\n\n## 一、断网离线打包的坑\n\n1. **前端资源必须 vendor 本地化**。KaTeX 公式、字体、JS 库只要有一处走 CDN，断网就白屏。你图谱中「前端离线 vendor 打包」主题正是为此存在：所有静态资源收进本地 `static/` 改相对引用，且它是 pywebview 离线渲染的保障（图谱中为 EXTRACTED 桥接边）。\n\n2. **PyInstaller 无控制台模式：uvicorn ",
+          "usage": {
+            "prompt_tokens": 3153,
+            "completion_tokens": 8051,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3153
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q15",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N05",
+            "N21"
+          ],
+          "retrieved_keys": [
+            "N21",
+            "N11",
+            "N05",
+            "N03",
+            "N20",
+            "N22"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "大模型胡说八道、把猜出来的关系当成板上钉钉的事实输出给用户，怎么从建库到前端展示全链路遏制？",
+          "retrieval_ms": 186,
+          "prepare_total_ms": 194,
+          "total_ms": 54446,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 6.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 15,
+            "valid_cite_ratio": 100.0,
+            "reason": "覆盖三档置信度、行内引用、评测闭环等要点，引用编号均对应有效来源，仅个别补充未标引用。"
+          },
+          "answer_preview": "「模型把推测当事实」不是单点 bug，而是链路每个环节都留了口子：抽出来的关系没标可信度、喂进上下文的证据不够准、提示词没强制溯源、前端没法核验、评测没量化幻觉。你的知识库里恰好已沉淀了一条完整的反幻觉链路，可按环节逐层设防：\n\n## 1. 建库端：抽取阶段就给关系定「置信度档位」\n\n- 在抽取阶段**强制要求每条边标注三档置信度**，让「有原文支撑的边」与「模型推测的边」从源头就分开 [3]；\n- 这一机制与行内编号引用配合，构成抑制 GraphRAG 幻觉的「**双重保险**」[3]；\n- 边写入增量知识图谱后，低置信度边可先进复核区，猜错的关系能借精准增量回滚**单独撤掉而不伤及共享概念**——「猜测」最多是暂存态，不会固化成",
+          "usage": {
+            "prompt_tokens": 3261,
+            "completion_tokens": 5524,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3261
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q16",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N01",
+            "N04",
+            "N09",
+            "N10",
+            "N17",
+            "N23"
+          ],
+          "retrieved_keys": [
+            "N21",
+            "N23",
+            "N04",
+            "N10",
+            "N17",
+            "N01",
+            "N22",
+            "N05",
+            "N14",
+            "N09"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "通览我全部笔记，这套个人知识系统为了「降低 Token 成本与检索延迟」，从录入、整理到问答一共设计了哪几道关键防线？",
+          "retrieval_ms": 247,
+          "prepare_total_ms": 255,
+          "total_ms": 40024,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.6667,
+            "mrr": 0.5,
+            "full_coverage": 0.0,
+            "retrieved_count": 10.0
+          },
+          "judge": {
+            "faithfulness": 75.0,
+            "answer_relevancy": 85.0,
+            "comprehensiveness": 70.0,
+            "citation_accuracy": 50.0,
+            "cited_count": 12,
+            "valid_cite_ratio": 83.3,
+            "reason": "覆盖整理/检索/问答多道防线，但遗漏录入0Token池与Louvain零Token内存要点，且出现[0]非法引用"
+          },
+          "answer_preview": "# 通览：一条主线、三阶段、六道防线\n\n你这套系统的降本思路可以浓缩为一句话：**静态归静态、动态归动态、增量归增量、进程内优于进程外、一切变化皆可测**。落到「录入 → 整理 → 问答」生命周期上，共形成六道防线：\n\n| 阶段 | 防线 | 降的是什么 |\n|---|---|---|\n| 整理 | ① 实体词典约束抽取 | 图谱节点冗余 → 上下文 Token |\n| 整理 | ② 多对多溯源表外科手术式回滚 | 全图重算 → Token + 时间 |\n| 检索 | ③ NumPy 内存内粗排 | 外部 RPC 延迟与运维 |\n| 检索 | ④ 两阶段检索（粗召回 + 精排） | 速度与精度的权衡成本 |\n| 问答 | ⑤ 三明治",
+          "usage": {
+            "prompt_tokens": 3314,
+            "completion_tokens": 4226,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3314
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q17",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N08",
+            "N09",
+            "N12"
+          ],
+          "retrieved_keys": [
+            "N09",
+            "N12",
+            "N03"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "综合我笔记里提到的本地单机方案和企业分布式方案，数据规模从百级、万级一路涨到千万级时，存储与检索架构应该如何演进？",
+          "retrieval_ms": 308,
+          "prepare_total_ms": 315,
+          "total_ms": 37062,
+          "rag_hits": 0,
+          "kg_edge_hits": 12,
+          "ir": {
+            "recall_at_5": 0.6667,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 3.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 85.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 15,
+            "valid_cite_ratio": 100.0,
+            "reason": "三档演进覆盖完整、引用编号均合法；但百万级过渡区与部分细节属通用补充，且个别引用（如[3]）与来源支撑略弱。"
+          },
+          "answer_preview": "# 从百级到千万级：向量存储与检索架构的演进路线\n\n结合你笔记中「本地单机」与「企业分布式」两条线的记录，这条演进路径可以概括为：**检索算法的“两阶段”骨架始终不变，变的只是承载粗排计算的底座**。下面按规模分档展开。\n\n## 一、演进总览\n\n| 数据规模 | 存储底座 | 粗排方式 | 典型延迟 | 瓶颈信号 |\n|---|---|---|---|---|\n| 百级 | SQLite / JSON 文件直存 | 全量暴力遍历 | <1ms | 无（建任何索引都属过度设计）* |\n| 万级 | 内存 NumPy 矩阵 | 点积 + `argpartition` | 1~3ms `[1]` | 内存上限逼近、多进程共享需求 |\n| ",
+          "usage": {
+            "prompt_tokens": 2952,
+            "completion_tokens": 3513,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2952
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q18",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N02",
+            "N06",
+            "N07",
+            "N11",
+            "N21",
+            "N22"
+          ],
+          "retrieved_keys": [
+            "N17",
+            "N18",
+            "N23",
+            "N03",
+            "N07",
+            "N04",
+            "N10",
+            "N05",
+            "N14"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "总结我关于 AI Agent 工程架构的所有笔记，一个稳健的生产级 Agent 在编排、工具扩展、流式通信和质量评测上分别应遵循哪些核心设计？",
+          "retrieval_ms": 329,
+          "prepare_total_ms": 338,
+          "total_ms": 41708,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.1667,
+            "mrr": 0.2,
+            "full_coverage": 0.0,
+            "retrieved_count": 9.0
+          },
+          "judge": {
+            "faithfulness": 35.0,
+            "answer_relevancy": 75.0,
+            "comprehensiveness": 50.0,
+            "citation_accuracy": 40.0,
+            "cited_count": 8,
+            "valid_cite_ratio": 100.0,
+            "reason": "大量编造未检索到的LangGraph/SSE细节，仅少量引用且部分张冠李戴，核心要点覆盖不全"
+          },
+          "answer_preview": "# 稳健生产级 Agent 的四大核心设计\n\n结合你的知识图谱（96 概念 / 109 关系 / 14 社区），你的 Agent 工程笔记高度集中在 **社区1（LangGraph·SSE）**、**社区12（Agent Skill·MCP）**、**社区10（三层评测框架）**、**社区11（两阶段检索）** 四个主题簇。先给总览表，再逐层展开：\n\n| 维度 | 核心设计原则 | 支撑节点 |\n|------|------------|---------|\n| **编排** | LangGraph 确定性状态机 + 条件边自纠重试 + 持久化 | LangGraph、SqliteSaver、条件边自纠重试、异步路由双图拆分 |\n|",
+          "usage": {
+            "prompt_tokens": 3336,
+            "completion_tokens": 4289,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3336
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q19",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N14",
+            "N15",
+            "N16",
+            "N17",
+            "N18",
+            "N04"
+          ],
+          "retrieved_keys": [
+            "N16",
+            "N17",
+            "N18",
+            "N15",
+            "N04",
+            "N23",
+            "N10",
+            "N05",
+            "N14"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "跨越我的「读书与复盘」和「AI 工程」两类笔记，认知科学里的记忆规律是如何直接映射到软件架构设计中的？请系统串联。",
+          "retrieval_ms": 181,
+          "prepare_total_ms": 187,
+          "total_ms": 46005,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.8333,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 9.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 85.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 9,
+            "valid_cite_ratio": 100.0,
+            "reason": "四组映射完整，引用准确，但卡片盒原子化映射缺失，部分细节超出检索证据。"
+          },
+          "answer_preview": "# 认知科学 × 软件架构：你的知识库是一台「记忆规律的工程化翻译机」\n\n通读这两类笔记后可以发现，你的系统并非「借用了心理学概念做点缀」，而是在四个关键位置做到了**原理级同构**：认知科学描述大脑如何对抗遗忘，架构设计就用对应机制对抗软件层面的同构问题。先给总览，再逐一串联。\n\n| 认知科学规律 | 对应软件机制 | 共同不变量 |\n|---|---|---|\n| 图式同化（新知识须挂接已有图式） | 实体词典约束抽取（复用 `matched_existing_id`） | 挂接既有网络，杜绝孤岛 |\n| 大脑语义网络（概念节点 + 关联边） | 增量知识图谱 + Louvain 社区聚类 | 网络化存储、主题分区、全局地图 |",
+          "usage": {
+            "prompt_tokens": 3155,
+            "completion_tokens": 3988,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3155
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q20",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [
+            "N21",
+            "N03",
+            "N23",
+            "N01",
+            "N22"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "根据我的笔记，我总结的「Neo4j Cypher 千万级图查询调优三原则」具体是哪三条？",
+          "retrieval_ms": 187,
+          "prepare_total_ms": 195,
+          "total_ms": 20707,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 5.0,
+            "zero_false_positive": 0.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 85.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 2,
+            "valid_cite_ratio": 100.0,
+            "reason": "明确拒答未编造笔记，通用补充标注清晰；引用[3]支撑Louvain说法合理，仅补充内容略长"
+          },
+          "answer_preview": "## 检索结果说明：该笔记未命中\n\n很抱歉，我需要先如实告知：本轮检索的【知识图谱关联子图】与【知识库原文片段】中，**并未命中任何关于 Neo4j、Cypher 或图数据库查询调优的笔记**。当前知识库中图计算相关的笔记主要聚焦在 **NetworkX 内存内的 Louvain 社区聚类**方案（用于个人知识图谱划分主题社区），而非 Neo4j 这类磁盘持久化图数据库 [3]。\n\n因此，我无法确认你笔记中「三原则」的原文表述。以下内容是基于**通用工程知识**的补充，仅供参考，建议核对后通过「一键拾取回答成笔记」沉淀补齐知识库。\n\n---\n\n## 通用补充：Neo4j Cypher 千万级查询调优三原则（通用知识）\n\n### 原则",
+          "usage": {
+            "prompt_tokens": 3302,
+            "completion_tokens": 1706,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3302
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q21",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [
+            "N09",
+            "N12",
+            "N03"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我的笔记里记录的 Kubernetes StatefulSet 跨可用区容灾以及 Raft 选主超时参数建议值是多少？",
+          "retrieval_ms": 337,
+          "prepare_total_ms": 346,
+          "total_ms": 20747,
+          "rag_hits": 0,
+          "kg_edge_hits": 11,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 3.0,
+            "zero_false_positive": 0.0
+          },
+          "judge": {
+            "faithfulness": 98.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 95.0,
+            "cited_count": 1,
+            "valid_cite_ratio": 100.0,
+            "reason": "诚实拒答并明确区分通用补充，未伪造笔记内容；仅[2]引用支撑etcd依赖属实"
+          },
+          "answer_preview": "## 检索结果说明：未命中\n\n先如实告知：本轮在您的知识库中**未检索到**关于 Kubernetes StatefulSet 跨可用区容灾或 Raft 选主超时参数的笔记记录。本次命中的子图全部集中在**向量数据库与两阶段 RAG 检索**主题（NumPy 粗排、bge-m3/bge-reranker 精排、Milvus/Qdrant 选型等），与您的问题没有直接关联，因此下方没有任何 `[编号]` 来源标注可引用。\n\n唯一沾边的间接线索是：您的笔记提到 Milvus 依赖 etcd、MinIO 等重型组件 [2]——而 etcd 内部正是使用 Raft 协议，但这只是组件依赖关系，笔记中并未记录其选主参数。\n\n---\n\n## 通",
+          "usage": {
+            "prompt_tokens": 2879,
+            "completion_tokens": 1815,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2879
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q22",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [
+            "N01",
+            "N23",
+            "N21",
+            "N03",
+            "N22"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我在笔记里写的「LoRA 微调 Qwen-72B 时的最优 rank、alpha 与学习率实验对比数据」结论是什么？",
+          "retrieval_ms": 199,
+          "prepare_total_ms": 206,
+          "total_ms": 18563,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 5.0,
+            "zero_false_positive": 0.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 100.0,
+            "cited_count": 0,
+            "valid_cite_ratio": 100.0,
+            "reason": "诚实拒答未编造笔记数据，通用知识已明确标注非笔记内容，未伪造引用"
+          },
+          "answer_preview": "## 一、检索结果：未命中，无法给出该笔记的结论\n\n很抱歉，本轮检索命中的知识图谱子图与原文片段**全部围绕 RAG 检索架构与评测主题**（Prefix Caching、两阶段检索、三层评测框架、Louvain 聚类等），**没有命中任何关于 LoRA 微调 Qwen-72B、rank/alpha/学习率实验数据的笔记内容**。\n\n本着不编造的原则，我无法替您「回忆」出这篇笔记的实验结论——如果我直接给出具体数值，那就是虚构，而非您真实记录的数据。\n\n## 二、通用知识补充（非来自您的笔记，仅供参考）\n\n若您的实验笔记尚未入库，以下是社区与文献中较常见的经验区间，可作为对照参考：\n\n| 超参数 | 常见取值 | 说明 |\n|---",
+          "usage": {
+            "prompt_tokens": 3266,
+            "completion_tokens": 1586,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3266
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q23",
+          "category": "multiturn_coref",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N06"
+          ],
+          "retrieved_keys": [
+            "N01",
+            "N23",
+            "N19",
+            "N06",
+            "N21",
+            "N22"
+          ],
+          "matched_tags": [],
+          "rewritten": true,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "知识图谱增量抽取环节中大模型输出带思考标签的畸形JSON如何容错处理",
+          "retrieval_ms": 226,
+          "prepare_total_ms": 2002,
+          "total_ms": 27565,
+          "rag_hits": 0,
+          "kg_edge_hits": 17,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 0.25,
+            "full_coverage": 1.0,
+            "retrieved_count": 6.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 3,
+            "valid_cite_ratio": 100.0,
+            "reason": "三层防御链条完整忠实，仅兜底策略诚实标注未详述，引用[4]准确支撑"
+          },
+          "answer_preview": "这正是 `parse_json_object 清洗 → Pydantic 强校验 → 条件边自纠重试` 三层纵深防御要解决的第一道关卡 [4]。\n\n## 一、先看「畸形」长什么样\n\nDeepSeek 等推理模型的原始输出往往长这样：\n\n```text\n<think>用户这篇笔记提到了 RAG 和向量库，我应该抽取……</think>\n好的，以下是抽取结果：\n```json\n{\"entities\": [{\"name\": \"外部向量数据库\", \"matched_existing_id\": 42}]}\n```\n```\n\n直接 `json.loads()` 必然报错——所以第一步不是重试，而是**确定性文本清洗**。\n\n## 二、三层防御流",
+          "usage": {
+            "prompt_tokens": 3292,
+            "completion_tokens": 2365,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3292
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q24",
+          "category": "multiturn_coref",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N23",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N21",
+            "N23",
+            "N01",
+            "N22",
+            "N03"
+          ],
+          "matched_tags": [],
+          "rewritten": true,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "知识图谱社区检测重算时的随机性对 DeepSeek 前缀缓存命中与省钱机制的影响",
+          "retrieval_ms": 162,
+          "prepare_total_ms": 1452,
+          "total_ms": 18824,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 0.5,
+            "full_coverage": 1.0,
+            "retrieved_count": 5.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 56.7,
+            "cited_count": 15,
+            "valid_cite_ratio": 66.7,
+            "reason": "准确指出Louvain随机种子与排序问题，覆盖核心要点；但引用[0]不存在，且部分细节如1折计费未在来源中明确。"
+          },
+          "answer_preview": "# 击穿点：Louvain 社区聚类不固定随机种子\n\n答案很明确——**每次重算社区划分时，如果没有固化 Louvain 算法的随机种子，全局图谱地图的字序就会漂移，直接击穿 `messages[0]` 的逐字节一致性**，让前缀缓存命中率暴跌 [2]。\n\n## 破坏链条逐步拆解\n\n1. **算法本身有随机性**：Louvain 是 NetworkX 中基于随机游走的图社区划分算法，社区划分结果对运行时随机性敏感。不固定种子，每次服务重启或增量并图后重算，得到的社区划分和节点字序都会漂移 [2]。\n\n2. **漂移会被写进 system prompt**：你的系统在增量并图完成后零 Token 运行 Louvain 划分主题社区，生",
+          "usage": {
+            "prompt_tokens": 3362,
+            "completion_tokens": 1651,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3362
+          },
+          "error": ""
+        }
+      ],
+      "kg_rag": [
+        {
+          "qid": "Q01",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N08"
+          ],
+          "retrieved_keys": [
+            "N08",
+            "N13",
+            "N24",
+            "N10"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "在本地 FastAPI 服务里使用 SQLite 时，哪两个 PRAGMA 配置是防止读写锁冲突和保证删除级联清理的底线？",
+          "retrieval_ms": 688,
+          "prepare_total_ms": 698,
+          "total_ms": 9568,
+          "rag_hits": 1,
+          "kg_edge_hits": 13,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 4.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 7,
+            "valid_cite_ratio": 100.0,
+            "reason": "两项PRAGMA及机制准确，引用[1][4]对应支撑；[1]未完整覆盖外键细节但属合理延伸"
+          },
+          "answer_preview": "# SQLite 底线配置：两个关键 PRAGMA\n\n根据您的知识库笔记，这两项配置缺一不可 [1]：\n\n## 1️⃣ `PRAGMA journal_mode = WAL` —— 防读写锁冲突\n\nSQLite 默认 `journal_mode` 是 `DELETE`，一旦整理线程执行长事务写入，前端同时读取对话就会抛出 `database is locked` 错误。开启**写前日志（WAL）**模式后，读操作与写操作可以**无阻塞并发执行** [1]。\n\n```sql\nPRAGMA journal_mode = WAL;\n```\n\n## 2️⃣ `PRAGMA foreign_keys = ON` —— 保证删除级联清理\n\nSQ",
+          "usage": {
+            "prompt_tokens": 3091,
+            "completion_tokens": 828,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3091
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q02",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N09"
+          ],
+          "retrieved_keys": [
+            "N09",
+            "N03",
+            "N13",
+            "N12"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "单机万级 1024 维切片下，内存 NumPy 向量粗排为什么要用 np.argpartition 而不是 argsort，大约占多少内存？",
+          "retrieval_ms": 646,
+          "prepare_total_ms": 654,
+          "total_ms": 18156,
+          "rag_hits": 1,
+          "kg_edge_hits": 13,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 4.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 95.0,
+            "cited_count": 11,
+            "valid_cite_ratio": 100.0,
+            "reason": "准确覆盖40MB内存、O(N)局部选Top-K、1~3ms延迟与L2归一化矩阵乘法，引用[1][2][4]均对应支撑，无编造。"
+          },
+          "answer_preview": "# 结论先行\n\n在万级规模下，粗排只需要「找出 Top-K」，不需要「全量有序」——`argpartition` 正是为这个需求量身定做的 O(N) 方案；而万级 1024 维 float32 向量矩阵只占约 **40 MB** 内存，完全放得进进程内 [1]。\n\n---\n\n## 1. 为什么用 `np.argpartition` 而不是 `argsort`\n\n| 维度 | `np.argsort` | `np.argpartition(sims, -k)[-k:]` |\n|---|---|---|\n| 算法语义 | 全量排序，$N$ 个分数全部有序 | 只做局部划分（introselect），保证最大 $K$ 个落在切片 `[-k",
+          "usage": {
+            "prompt_tokens": 3247,
+            "completion_tokens": 1717,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3247
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q03",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N13"
+          ],
+          "retrieved_keys": [
+            "N13",
+            "N20"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "用 PyInstaller --noconsole 模式打包 FastAPI + pywebview 桌面应用时，为什么启动会闪退以及关窗为什么会卡死？",
+          "retrieval_ms": 561,
+          "prepare_total_ms": 573,
+          "total_ms": 18303,
+          "rag_hits": 1,
+          "kg_edge_hits": 12,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 2.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 7,
+            "valid_cite_ratio": 100.0,
+            "reason": "根因与解法准确完整；但第三段离线托管内容引[1]实为[2]来源，属张冠李戴"
+          },
+          "answer_preview": "# 两个崩溃点的根因与解法\n\n用 `--noconsole` 打包后，程序脱离了控制台环境，**开发时终端里看不见的两类问题**就会集中爆发：一个发生在**启动阶段**（stdout 为 None），一个发生在**退出阶段**（线程互等）[1]。\n\n## 一、启动闪退：uvicorn 日志格式化器触碰 `sys.stdout = None`\n\n**根因链条：**\n\n1. uvicorn 默认的日志格式化器会调用 `sys.stdout.isatty()` 来判断当前是否处于终端环境，从而决定是否给日志加彩色输出；\n2. `--noconsole` 模式下没有控制台句柄，`sys.stdout` 直接是 `None`；\n3. 对 `N",
+          "usage": {
+            "prompt_tokens": 2884,
+            "completion_tokens": 1643,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2884
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q04",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N20"
+          ],
+          "retrieved_keys": [
+            "N20",
+            "N21",
+            "N23",
+            "N01",
+            "N22",
+            "N13"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "在纯原生前端同时渲染 Markdown 和 LaTeX 公式时，如何防止类似“费用 $100 到 $200”被误识别成数学公式并杜绝 XSS？",
+          "retrieval_ms": 566,
+          "prepare_total_ms": 980,
+          "total_ms": 32483,
+          "rag_hits": 1,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 6.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 7,
+            "valid_cite_ratio": 100.0,
+            "reason": "三条要点全覆盖且引用[1]支撑到位；仅个别通用建议超出证据但已标注"
+          },
+          "answer_preview": "# Markdown + LaTeX 混排渲染的防误判与防 XSS 方案\n\n## 一、先选对工具：不要手写正则解析 Markdown\n\n纯原生前端要做出 ChatGPT 级别的流式 Markdown 与数学公式渲染，直接手写正则极易在**表格、嵌套列表、代码高亮**上崩坏。稳健做法是引入成熟的渲染库组合：**marked**（Markdown 解析）+ **DOMPurify**（HTML 净化）+ **highlight.js**（代码高亮）+ **KaTeX**（公式渲染），并全量本地托管于 `static/vendor/`；其中 KaTeX 做过瘦身，仅保留 woff2 字体，总计约 762 KB，断网环境也能正常渲染 [1]",
+          "usage": {
+            "prompt_tokens": 3490,
+            "completion_tokens": 3046,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3490
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q05",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N02"
+          ],
+          "retrieved_keys": [
+            "N02",
+            "N22",
+            "N08",
+            "N04",
+            "N06",
+            "N11",
+            "N13"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "为什么 LangGraph 的 SqliteSaver 在 FastAPI 异步路由里不能直接 ainvoke，项目里是怎么拆分解决的？",
+          "retrieval_ms": 516,
+          "prepare_total_ms": 525,
+          "total_ms": 12886,
+          "rag_hits": 3,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 7.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 70.8,
+            "cited_count": 6,
+            "valid_cite_ratio": 83.3,
+            "reason": "三要点全覆盖，机制与拆分准确；末尾[0]为无效编号轻微扣分"
+          },
+          "answer_preview": "# 为什么不能直接 ainvoke\n\n根因在于 **SqliteSaver 是纯同步检查点器**：`langgraph-checkpoint-sqlite` 提供的这套持久化实现只支持同步的 `invoke()` 调用链。如果在 FastAPI 的 async 路由里，对绑定了 SqliteSaver 的编译图直接执行 `ainvoke()`，会出现两种坏结果——要么触发「不支持异步调用」的异常，要么把整个事件循环阻塞住，导致 SSE 流式推送等服务全部卡死 [1]。\n\n一句话总结：**同步检查点器 + 异步事件循环，天生不兼容**，这不是配置问题，而是架构层面的矛盾。\n\n# 项目的解法：异步路由双图拆分\n\n工程上把问答流程拆成**",
+          "usage": {
+            "prompt_tokens": 3855,
+            "completion_tokens": 1201,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3855
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q06",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N23",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N23",
+            "N01",
+            "N21",
+            "N22",
+            "N04",
+            "N10",
+            "N17",
+            "N05",
+            "N14"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "为什么知识图谱做 Louvain 社区划分时不固定随机种子，会间接导致 DeepSeek API 费用暴涨和首字变慢？",
+          "retrieval_ms": 514,
+          "prepare_total_ms": 523,
+          "total_ms": 23335,
+          "rag_hits": 2,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 9.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 57.6,
+            "cited_count": 25,
+            "valid_cite_ratio": 64.0,
+            "reason": "因果链完整忠实，覆盖全部要点；引用基本准确，个别编号如[0]为格式瑕疵。"
+          },
+          "answer_preview": "# 因果链：Louvain 随机性 → 缓存击穿 → 费用与延迟暴涨\n\n## 一句话结论\n\nLouvain 算法本身**零 Token** 运行，花钱的从来不是它——但它生成的【全局图谱地图】被固化在 `messages[0]`（system prompt 顶部），一旦社区划分结果因随机性漂移，就击穿了前缀缓存的**逐字节一致性**前提，让缓存命中率暴跌，费用与首字延迟随之失控 [1]。\n\n完整传导链：\n\n```\nLouvain 随机游走未固定 seed\n   → 相同图谱结构，每次重算的社区划分/输出字序漂移\n   → 固化在 messages[0] 的全局图谱地图文本逐字节改变\n   → DeepSeek Prefix Cach",
+          "usage": {
+            "prompt_tokens": 3632,
+            "completion_tokens": 2200,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3632
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q07",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N16",
+            "N14",
+            "N04",
+            "N10"
+          ],
+          "retrieved_keys": [
+            "N14",
+            "N16",
+            "N04",
+            "N23",
+            "N10",
+            "N17",
+            "N05",
+            "N15"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "认知心理学中的「图式同化」和卢曼「卡片盒原子化原则」，在我们的个人知识图谱技术实现上分别对应哪两个核心机制？",
+          "retrieval_ms": 534,
+          "prepare_total_ms": 544,
+          "total_ms": 21973,
+          "rag_hits": 2,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 8.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 12,
+            "valid_cite_ratio": 100.0,
+            "reason": "两机制映射准确，引用编号均合法且对应支撑；仅个别细节如向量索引略超证据"
+          },
+          "answer_preview": "## 结论：两张认知蓝图，两套工程机制\n\n| 认知/方法理论 | 对应的核心图谱机制 | 职责 |\n|---|---|---|\n| 皮亚杰「图式同化」 | **实体词典约束抽取**（跨笔记实体对齐） | 解决新知识“**连得上**”——入网质量 |\n| 卢曼「笔记原子化原则」 | **增量知识图谱**（单篇粒度增量修订 + 外科手术式回滚） | 解决旧知识“**改得准**”——修订边界 |\n\n---\n\n### 1️⃣ 图式同化 ⟶ 实体词典约束抽取\n\n皮亚杰认为人脑不是线性文件夹，而是一张由概念节点与关联边组成的语义网络，零散新知若无法挂接已有图式节点，几天内就会被遗忘 [2]。你的笔记里已明确指出：这与知识图谱的**跨笔记实体对齐",
+          "usage": {
+            "prompt_tokens": 3517,
+            "completion_tokens": 2153,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3517
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q08",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N10",
+            "N08",
+            "N04"
+          ],
+          "retrieved_keys": [
+            "N10",
+            "N04",
+            "N23",
+            "N17",
+            "N05",
+            "N14",
+            "N15"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "当我修改了一篇已经整理过的笔记内容并再次点击「整理」时，底层如何协同 SQLite、内存索引和溯源表做到精准更新又不误伤其他笔记共享的概念？",
+          "retrieval_ms": 540,
+          "prepare_total_ms": 549,
+          "total_ms": 40743,
+          "rag_hits": 1,
+          "kg_edge_hits": 10,
+          "ir": {
+            "recall_at_5": 0.6667,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 7.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 85.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 24,
+            "valid_cite_ratio": 100.0,
+            "reason": "忠实覆盖核心机制，但SQLite级联与WAL细节略欠，引用准确无伪造。"
+          },
+          "answer_preview": "# 修改笔记后「整理」的底层协同全流程\n\n整个更新可以概括为一条链路：**哈希状态机锁定目标 → 溯源表圈定旧贡献 → 孤儿判定裁决去留 → 词典约束重新抽取 → 内存索引与图增量刷新**。下面分层拆解：\n\n```\n编辑已整理笔记 → content_hash 变化翻转为 dirty\n→ 点击「整理」（异步批处理，只扫 pending/dirty）[1][4]\n→ 溯源表删旧边删溯源 → 孤儿判定（归零裁剪+删向量 / 仍被引用保留）[1]\n→ 旧实体词典约束重新抽取 → 新边挂接历史枢纽节点 [2]\n→ 增量并图 → 内存零 Token 跑 Louvain 重划社区 [3]\n```\n\n## 各层职责与精准性保障\n\n| 层 | 核心",
+          "usage": {
+            "prompt_tokens": 2983,
+            "completion_tokens": 3808,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2983
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q09",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N15",
+            "N18",
+            "N05"
+          ],
+          "retrieved_keys": [
+            "N18",
+            "N15",
+            "N05",
+            "N20",
+            "N17"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "从「提取练习效应」和「费曼学习法」的角度看，为什么这个软件既要支持多轮追问问答，又要设计「一键拾取回答成笔记」和「行内来源引用」？",
+          "retrieval_ms": 673,
+          "prepare_total_ms": 687,
+          "total_ms": 20645,
+          "rag_hits": 2,
+          "kg_edge_hits": 16,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 5.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 95.0,
+            "cited_count": 18,
+            "valid_cite_ratio": 100.0,
+            "reason": "三原理与三功能一一对应，引用编号均真实支撑，仅个别推断语气略超证据"
+          },
+          "answer_preview": "# 从认知科学视角拆解这三个设计\n\n这套功能组合并非零散的工具堆砌，而是围绕「提取练习效应」和「费曼学习法」两条认知科学原理构建的**学习闭环系统**。逐层来看：\n\n## 一、多轮追问 = 制造高质量的「提取练习」\n\n- **提取练习效应**的对照实验证实：反复通读原文、划荧光重点只会制造“流畅性错觉”，真正加固长期记忆的是合上书本后**迫使大脑主动检索并重建知识线索** [2]。\n- **费曼学习法**则更进一步：用大白话向他人解释概念、并接受连环追问时，隐藏在脑海里的**逻辑断层会立刻暴露** [1]。\n- 在 AI 辅助场景中，多轮追问问答恰好扮演了**苏格拉底式对话伙伴**的角色 [1]。图谱中还有一条推测性关联（INFER",
+          "usage": {
+            "prompt_tokens": 3286,
+            "completion_tokens": 1794,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3286
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q10",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N06",
+            "N03",
+            "N22"
+          ],
+          "retrieved_keys": [
+            "N22",
+            "N03",
+            "N06",
+            "N02",
+            "N04",
+            "N11"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "如果整理笔记时云端 LLM 吐出了带思考标签的残缺 JSON，或者问答时云端 Rerank 接口突然超时，这两条链路分别如何降级兜底且能用 0 Token 自动化测试验证？",
+          "retrieval_ms": 609,
+          "prepare_total_ms": 620,
+          "total_ms": 47361,
+          "rag_hits": 3,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 6.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 80.0,
+            "cited_count": 18,
+            "valid_cite_ratio": 88.9,
+            "reason": "忠实覆盖两条链路降级与0Token测试，引用基本准确，仅个别编号如[0]不合法。"
+          },
+          "answer_preview": "# 两条链路的降级兜底 × 0 Token 自动化验证\n\n这两条链路恰好对应你知识库中的两套「容错设计」：**整理链路的结构化抽取防护**与**问答链路的检索降级**，而它们的可测性又统一收口在「依赖注入 + 确定性 Mock」这一方法论上。\n\n---\n\n## 一、链路各自的降级兜底机制\n\n### 1️⃣ 整理链路：残缺 JSON → 三层防护 + 最终保底\n\n针对「吐出带 `<think>` 思考标签、Markdown 围栏或缺必填字段的半残 JSON」，整理 Agent 设计了逐层收紧的三层防护 [3]：\n\n| 层级 | 手段 | 作用 |\n|---|---|---|\n| 第一层 | `parse_json_object` 清洗",
+          "usage": {
+            "prompt_tokens": 3987,
+            "completion_tokens": 4725,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3987
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q11",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N17",
+            "N19",
+            "N03"
+          ],
+          "retrieved_keys": [
+            "N03",
+            "N17",
+            "N19",
+            "N18",
+            "N04",
+            "N23",
+            "N10",
+            "N16",
+            "N05",
+            "N14"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "为什么把「零摩擦随手记」与「受控标签词表」结合起来，既能解决人性的记录阻力，又能提升后续两阶段 RAG 检索召回？",
+          "retrieval_ms": 575,
+          "prepare_total_ms": 584,
+          "total_ms": 48510,
+          "rag_hits": 3,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 10.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 85.0,
+            "citation_accuracy": 80.0,
+            "cited_count": 17,
+            "valid_cite_ratio": 100.0,
+            "reason": "要点覆盖完整、多跳链条清晰；但0.22阈值、标签加成降级、皮亚杰图式等细节证据未直接支撑，略有外推"
+          },
+          "answer_preview": "# 「零摩擦录入 × 受控词表」为什么是互补而非矛盾\n\n表面上看，「零摩擦」（不做任何要求）与「受控词表」（施加约束）方向相反，但这对组合的关键在于：**约束没有被取消，而是被移交给了时间轴后段的 Agent**。人性端收获 0 摩擦，检索端收获一套高质量的结构化索引——同一套词表，在三个阶段各司其职。\n\n## 一、对人性的解法：约束被推迟，而非强加于记录瞬间\n\n个人知识库失败的根本原因，是在「记录灵感的瞬间」强迫用户做分类、排版、打标、建链——认知摩擦一高，用户要么停止记录，要么沦为只收藏不消化的「松鼠党」[2]。\n\n读写解耦的妙处在于约束的施加时机被重新分配：\n\n- **录入端**：待整理池秒存随想，不强求当下起标题、想全标签 ",
+          "usage": {
+            "prompt_tokens": 3878,
+            "completion_tokens": 4108,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3878
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q12",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N17",
+            "N19"
+          ],
+          "retrieved_keys": [
+            "N17",
+            "N19",
+            "N18"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我平时看到好文章总爱收藏，结果既懒得立刻归类，回头又发现同类标签建了一大堆重名的，根本查不到，有什么治本的工作流思路？",
+          "retrieval_ms": 579,
+          "prepare_total_ms": 591,
+          "total_ms": 19401,
+          "rag_hits": 1,
+          "kg_edge_hits": 8,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 3.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 10,
+            "valid_cite_ratio": 100.0,
+            "reason": "两要点全覆盖，引用编号均合法对应；个别细节如自动补全、matched_existing_id属合理延伸，略扣。"
+          },
+          "answer_preview": "你的困境其实是两个经典失败模式的叠加，而且它们互相强化——值得拆开来诊断，再用一条「治本」工作流同时解决。\n\n## 一、先诊断：你踩中的是哪两个坑\n\n**坑 1：松鼠党陷阱（只收藏不消化）**\n- 根源不在懒，而在**认知摩擦过高**：现有工具要求你在「记录灵感的瞬间」就完成分类、排版、打标、建链，这一瞬间的负担一高，人要么干脆停止记录，要么退化成只收藏不消化的「松鼠党」[1]。\n- 你「懒得立刻归类」其实是完全理性的人性反应——错在工作流设计，不在你。\n\n**坑 2：标签碎片化（重名标签查不到）**\n- 放任自由打标，同一个概念会衍生出一堆同义标签（如 LLM / 大模型 / 大语言模型 / AI 模型），标签体系沦为碎片沼泽，彻",
+          "usage": {
+            "prompt_tokens": 2597,
+            "completion_tokens": 1588,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2597
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q13",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N22",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N22",
+            "N01",
+            "N23",
+            "N02",
+            "N24",
+            "N21"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "不想每次改动代码都花真金白银调大模型接口，还想防止别人改代码悄悄把省钱机制搞坏，工程上应该怎么写测试？",
+          "retrieval_ms": 644,
+          "prepare_total_ms": 655,
+          "total_ms": 32428,
+          "rag_hits": 1,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 6.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 75.0,
+            "cited_count": 18,
+            "valid_cite_ratio": 83.3,
+            "reason": "忠实覆盖注入Mock与红线断言，引用基本准确，个别编号如[0]为笔误不影响整体。"
+          },
+          "answer_preview": "# 0 Token 回归 + 红线断言：把「花钱」和「省钱」都变成可自动验证的工程约束\n\n你的两个诉求恰好对应知识库中的一套组合拳：**依赖注入确定性 Mock 测试**解决「不想花真金白银」，**红线断言前缀一致性**解决「防止别人悄悄搞坏省钱机制（Prefix Caching）」。\n\n---\n\n## 一、0 Token 全链路回归：依赖注入 + 确定性 Mock\n\n含大模型的系统最怕两件事：改一行 Prompt 或存储逻辑就隐蔽炸掉，而每次跑测试又要烧真实 API 费用且结果随机不可复现 [1]。解法是把「能不能不花钱」变成架构设计问题：\n\n**1. 将云端客户端抽象为可注入依赖**\n\n```python\nclass AppRu",
+          "usage": {
+            "prompt_tokens": 3452,
+            "completion_tokens": 3021,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3452
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q14",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N13",
+            "N20",
+            "N24"
+          ],
+          "retrieved_keys": [
+            "N06",
+            "N17",
+            "N24",
+            "N22",
+            "N02",
+            "N04",
+            "N11",
+            "N18"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我想把自己写的个人知识库软件打包发给朋友断网也能用，同时要保护好他们的私密密钥不被打印泄露，需要注意哪些坑？",
+          "retrieval_ms": 612,
+          "prepare_total_ms": 624,
+          "total_ms": 52277,
+          "rag_hits": 0,
+          "kg_edge_hits": 16,
+          "ir": {
+            "recall_at_5": 0.3333,
+            "mrr": 0.3333,
+            "full_coverage": 0.0,
+            "retrieved_count": 8.0
+          },
+          "judge": {
+            "faithfulness": 75.0,
+            "answer_relevancy": 85.0,
+            "comprehensiveness": 65.0,
+            "citation_accuracy": 80.0,
+            "cited_count": 6,
+            "valid_cite_ratio": 100.0,
+            "reason": "覆盖密钥脱敏与降级原则，但缺失uvicorn日志关闭、pywebview退出、vendor体积等关键要点；引用[1][3][4]基本合理，但部分推断未标注。"
+          },
+          "answer_preview": "你的目标拆开是两件事：**让软件在朋友的无网环境完整跑起来** + **密钥从打包到运行全程零泄露**。两边各有几个典型的坑，其中一部分你自己的笔记里已有沉淀，我先串起来讲。\n\n---\n\n## 一、断网可用的坑\n\n### 1. 前端资源必须全量本地化\n\n你的图谱中「前端离线 vendor 打包」与「pywebview」之间已有一条 `保障` 关系，社区 5 也沉淀了 KaTeX、DOMPurify 等渲染依赖——这提示核心风险：**任何走 CDN 的 JS/CSS/字体，断网即白屏**。本轮未命中该笔记原文片段，细节我结合通用实践补充：\n\n- 逐页排查 HTML 中的外链：CDN 脚本、Google Fonts、图标库、在线地图瓦片",
+          "usage": {
+            "prompt_tokens": 3153,
+            "completion_tokens": 4635,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3153
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q15",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N05",
+            "N21"
+          ],
+          "retrieved_keys": [
+            "N05",
+            "N22",
+            "N21",
+            "N11",
+            "N03",
+            "N20"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "大模型胡说八道、把猜出来的关系当成板上钉钉的事实输出给用户，怎么从建库到前端展示全链路遏制？",
+          "retrieval_ms": 565,
+          "prepare_total_ms": 575,
+          "total_ms": 35183,
+          "rag_hits": 2,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 6.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 81.1,
+            "cited_count": 22,
+            "valid_cite_ratio": 95.5,
+            "reason": "忠实于证据，覆盖三要点，但引用[0]不合法，部分引用如[6]为推断需谨慎。"
+          },
+          "answer_preview": "大模型“一本正经地胡说八道”，本质是**推测与事实没有分级、结论与证据没有挂钩**。你的知识库里恰好沉淀了一条从建库到前端的全链路防幻觉方案——核心思路是：**每一环都设一道闸门，让推测无法冒充事实，让每句结论都能点回原文核验**。\n\n## 1. 建库阶段：给每条边打上“证据等级”\n\n幻觉的源头在抽取：知识图谱抽取难免包含隐含推理，若把所有关系边一视同仁喂给回答模型，大模型极易把推测说成铁证 [1]。因此要在抽取阶段**强制每条边标注三档置信度**：`EXTRACTED`（原文明确陈述）、`INFERRED`（语义合理推断）、`AMBIGUOUS`（猜测待验证）[1]——让“猜出来的关系”从诞生起就带着身份标签。\n\n## 2. 检索",
+          "usage": {
+            "prompt_tokens": 3691,
+            "completion_tokens": 3741,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3691
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q16",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N01",
+            "N04",
+            "N09",
+            "N10",
+            "N17",
+            "N23"
+          ],
+          "retrieved_keys": [
+            "N01",
+            "N17",
+            "N21",
+            "N23",
+            "N04",
+            "N10",
+            "N22",
+            "N05",
+            "N14",
+            "N09"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "通览我全部笔记，这套个人知识系统为了「降低 Token 成本与检索延迟」，从录入、整理到问答一共设计了哪几道关键防线？",
+          "retrieval_ms": 639,
+          "prepare_total_ms": 648,
+          "total_ms": 38074,
+          "rag_hits": 2,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.6667,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 10.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 85.0,
+            "citation_accuracy": 71.1,
+            "cited_count": 18,
+            "valid_cite_ratio": 88.9,
+            "reason": "覆盖四道防线且引用合理，但检索层细节超出证据，且出现无效编号[0]"
+          },
+          "answer_preview": "# 全链路「降本提速」的五道关键防线\n\n通览你的知识网络，这套系统并非在单点上做优化，而是从**录入 → 整理 → 检索 → 问答 → 守护**五个环节层层设卡，形成了一条贯穿全链路的成本与延迟防线。\n\n---\n\n## 防线一：录入层——读写解耦，异步批处理摊薄整理成本\n\n- 平时以零摩擦、0 等待的「待整理池」秒存随想，不强迫当下分类排版；积攒到一定量后再一键触发**异步批处理**，由 Agent 集中完成标题提炼、标签归类与图谱入网 [2]。\n- **省的是什么**：避免了每条灵感单独唤醒一次 LLM 的碎片化 Token 消耗，批量整理显著摊薄单位知识的整理成本。\n\n## 防线二：整理层——图谱增量的「三重节流」\n\n这一层针对",
+          "usage": {
+            "prompt_tokens": 3731,
+            "completion_tokens": 4169,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3731
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q17",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N08",
+            "N09",
+            "N12"
+          ],
+          "retrieved_keys": [
+            "N12",
+            "N09",
+            "N03"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "综合我笔记里提到的本地单机方案和企业分布式方案，数据规模从百级、万级一路涨到千万级时，存储与检索架构应该如何演进？",
+          "retrieval_ms": 611,
+          "prepare_total_ms": 622,
+          "total_ms": 50183,
+          "rag_hits": 1,
+          "kg_edge_hits": 12,
+          "ir": {
+            "recall_at_5": 0.6667,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 3.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 21,
+            "valid_cite_ratio": 100.0,
+            "reason": "忠实于检索证据，覆盖三阶段演进与两阶段检索骨架，引用编号均对应有效来源，仅百级档位为合理补充。"
+          },
+          "answer_preview": "# 数据规模演进：存储换挡、检索骨架不变\n\n综合你三条笔记的脉络，演进的主线可以概括为一句话：**存储底座随规模“三级换挡”，而“粗排召回 + 精排过滤”的两阶段检索骨架保持稳定**，换的只是粗排的实现后端。\n\n## 一、分阶段演进一览\n\n| 规模档位 | 存储底座 | 粗排实现 | 定位 |\n|---|---|---|---|\n| 百~千级 | 进程内即可（笔记未单列，属万级方案的向下兼容区） | 同万级方案甚至更简 | 无需任何专门设计 |\n| **万级** | 进程内 NumPy 全量矩阵常驻内存 | L2 归一化 + BLAS 矩阵乘法 + `argpartition` Top-K | 单机舒适区，延迟 1~3ms `[2]",
+          "usage": {
+            "prompt_tokens": 3087,
+            "completion_tokens": 4809,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3087
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q18",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N02",
+            "N06",
+            "N07",
+            "N11",
+            "N21",
+            "N22"
+          ],
+          "retrieved_keys": [
+            "N07",
+            "N17",
+            "N18",
+            "N23",
+            "N03",
+            "N04",
+            "N10",
+            "N05",
+            "N14"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "总结我关于 AI Agent 工程架构的所有笔记，一个稳健的生产级 Agent 在编排、工具扩展、流式通信和质量评测上分别应遵循哪些核心设计？",
+          "retrieval_ms": 539,
+          "prepare_total_ms": 550,
+          "total_ms": 32906,
+          "rag_hits": 1,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.1667,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 9.0
+          },
+          "judge": {
+            "faithfulness": 65.0,
+            "answer_relevancy": 85.0,
+            "comprehensiveness": 70.0,
+            "citation_accuracy": 70.0,
+            "cited_count": 8,
+            "valid_cite_ratio": 100.0,
+            "reason": "覆盖MCP/Skill、读写解耦、精排等要点，但LangGraph/SqliteSaver/SSE/评测框架等细节超出检索证据，疑似编造"
+          },
+          "answer_preview": "# 你的 AI Agent 工程架构笔记总览\n\n你的知识图谱中已形成一条完整的「生产级 Agent 工程化」主线，横跨编排、工具、通信、评测四大支柱。以下按维度归纳核心设计原则。\n\n---\n\n## 一、编排层：LangGraph 状态机 + 读写解耦工作流\n\n- **以 LangGraph 为编排骨架**：它是你图谱中的核心枢纽概念（6 连），配套 **SqliteSaver** 做状态检查点持久化、**条件边**实现自纠重试。\n- **异步路由双图拆分**：图谱中存在 `SqliteSaver —[制约]→ 异步路由双图拆分` 的关系，说明同步检查点机制会制约异步路由设计，需拆分为双图分别处理。\n- **读写解耦工作流**：平时以",
+          "usage": {
+            "prompt_tokens": 3488,
+            "completion_tokens": 3650,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3488
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q19",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N14",
+            "N15",
+            "N16",
+            "N17",
+            "N18",
+            "N04"
+          ],
+          "retrieved_keys": [
+            "N15",
+            "N16",
+            "N17",
+            "N18",
+            "N04",
+            "N23",
+            "N10",
+            "N05",
+            "N14"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "跨越我的「读书与复盘」和「AI 工程」两类笔记，认知科学里的记忆规律是如何直接映射到软件架构设计中的？请系统串联。",
+          "retrieval_ms": 578,
+          "prepare_total_ms": 588,
+          "total_ms": 53509,
+          "rag_hits": 1,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.8333,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 9.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 16,
+            "valid_cite_ratio": 100.0,
+            "reason": "忠实映射证据，覆盖全部要点，引用准确；仅个别推断未标来源，扣分有限。"
+          },
+          "answer_preview": "你的两类笔记其实共享同一条元命题：**知识是网络，不是仓库**。认知科学描述人脑如何做到这一点，你的 AI 工程笔记则把同一套规律逐条翻译成了系统设计决策。下面按四条主线系统串联。\n\n---\n\n### 一、存储模型：语义网络 ↔ 图数据结构\n\n认知科学侧：皮亚杰的图式理论指出，人脑并非按线性文件夹存储信息，而是维护一张由概念节点与关联边组成的语义网络，知识必须挂接到已有图式才能留存 [2]。\n\n工程侧的直译：你的知识库没有采用「文件夹 + 文档」模型，而是以**增量知识图谱**承载数据——概念即节点、关系即边；并在每次增量并图后用 Louvain 算法在内存中零 Token 划分主题社区、生成全局图谱地图（图谱边：增量知识图谱 —[",
+          "usage": {
+            "prompt_tokens": 3318,
+            "completion_tokens": 5068,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3318
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q20",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [
+            "N21",
+            "N03",
+            "N23",
+            "N01",
+            "N22"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "根据我的笔记，我总结的「Neo4j Cypher 千万级图查询调优三原则」具体是哪三条？",
+          "retrieval_ms": 606,
+          "prepare_total_ms": 616,
+          "total_ms": 22920,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 5.0,
+            "zero_false_positive": 0.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 3,
+            "valid_cite_ratio": 100.0,
+            "reason": "诚实拒答未编造笔记，引用真实来源；但补充通用Cypher原则略超范围，引用[3]与Neo4j无关稍显牵强"
+          },
+          "answer_preview": "## 先说结论：本轮检索未命中这篇笔记\n\n很抱歉，我必须诚实地告诉你：**知识图谱子图与知识库原文片段中，没有任何与「Neo4j Cypher 千万级图查询调优」相关的概念或笔记**。无法确认你在笔记中总结过这样的「三原则」，我也不会替你编造归属。\n\n更值得注意的一个线索是：你的知识库中涉及「图」的技术路线**并非 Neo4j，而是内存方案**——\n\n- 你的增量知识图谱是在并图完成后，**在内存中零 Token 运行 NetworkX 的 Louvain 算法**划分主题社区的 [3]，并未引入外部图数据库；\n- 你的「千万级/大规模」性能优化议题集中在**检索侧**：bge-m3 双塔粗排召回 Top-20 并融合作图谱扩展词扩",
+          "usage": {
+            "prompt_tokens": 3302,
+            "completion_tokens": 1941,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3302
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q21",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [
+            "N09",
+            "N12",
+            "N03"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我的笔记里记录的 Kubernetes StatefulSet 跨可用区容灾以及 Raft 选主超时参数建议值是多少？",
+          "retrieval_ms": 602,
+          "prepare_total_ms": 613,
+          "total_ms": 24632,
+          "rag_hits": 0,
+          "kg_edge_hits": 11,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 3.0,
+            "zero_false_positive": 0.0
+          },
+          "judge": {
+            "faithfulness": 98.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 95.0,
+            "cited_count": 1,
+            "valid_cite_ratio": 100.0,
+            "reason": "诚实拒答未编造笔记内容，通用补充明确标注非笔记来源，引用[2]合理"
+          },
+          "answer_preview": "## 检索结果说明：未命中 ⚠️\n\n先诚实告知：**你的知识库检索通道本次没有命中这两条内容**。本轮关联子图命中的全部是**向量检索 / RAG 架构**方向的笔记（NumPy 内存粗排、两阶段检索、bge-m3/bge-reranker 分工、Milvus/Qdrant 选型），并不包含 Kubernetes StatefulSet 或 Raft 参数相关的记录。\n\n唯一能算得上“擦边”的连接是：你的选型备忘中提到 **Milvus 依赖 etcd、MinIO 等重型组件** [2]，而 etcd 底层正是基于 **Raft 共识算法**做选主——但这只是架构依赖关系，你的笔记里**并未记录**任何选主超时的参数建议值。我不会编",
+          "usage": {
+            "prompt_tokens": 2879,
+            "completion_tokens": 2227,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2879
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q22",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [
+            "N01",
+            "N23",
+            "N21",
+            "N03",
+            "N22"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我在笔记里写的「LoRA 微调 Qwen-72B 时的最优 rank、alpha 与学习率实验对比数据」结论是什么？",
+          "retrieval_ms": 754,
+          "prepare_total_ms": 764,
+          "total_ms": 18732,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 5.0,
+            "zero_false_positive": 0.0
+          },
+          "judge": {
+            "faithfulness": 98.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 95.0,
+            "cited_count": 4,
+            "valid_cite_ratio": 100.0,
+            "reason": "诚实拒答未编造笔记数据，引用编号均对应真实来源；通用知识补充略超范围但已明确标注非笔记"
+          },
+          "answer_preview": "## 检索结果：知识库中未命中该笔记\n\n很抱歉，我必须诚实地告诉您：**当前知识库中没有检索到任何关于 LoRA 微调、Qwen-72B、rank/alpha/学习率调参的笔记**，因此无法给出您笔记中的原始结论，我也不会替您编造一份数据。\n\n本轮命中的知识图谱子图全部集中在 **RAG 系统工程** 主题上，包括两阶段检索、Rerank 精排与降级策略 [4]、Prefix Caching 前缀缓存机制 [1][2]、三层评测框架 [3] 等——与「LLM 微调」是完全不同的知识主题，属于检索未命中而非部分命中。\n\n## 通用知识补充（非您的笔记，仅供参考）\n\n如果您当时是在做 LoRA 调参实验，业界常见的经验规律大致如下，供您",
+          "usage": {
+            "prompt_tokens": 3266,
+            "completion_tokens": 1575,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3266
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q23",
+          "category": "multiturn_coref",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N06"
+          ],
+          "retrieved_keys": [
+            "N06",
+            "N04",
+            "N19",
+            "N01",
+            "N23",
+            "N10",
+            "N21",
+            "N22"
+          ],
+          "matched_tags": [],
+          "rewritten": true,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "增量整理笔记抽取环节大模型输出带思考标签的畸形JSON如何容错处理",
+          "retrieval_ms": 571,
+          "prepare_total_ms": 1981,
+          "total_ms": 16314,
+          "rag_hits": 3,
+          "kg_edge_hits": 15,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 8.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 6,
+            "valid_cite_ratio": 100.0,
+            "reason": "三层防护与降级机制完整忠实，引用[1]准确；[2]的matched_existing_id细节略超检索证据但合理。"
+          },
+          "answer_preview": "不用担心，这套整理流水线对「半残 JSON」早有预案——即使模型偶尔输出带 `<think>` 思考标签、Markdown 代码围栏或缺失必填字段的 JSON，也有**三层防护逐层兜底** [1]：\n\n## 三层防护机制\n\n1. **第一层：`parse_json_object` 预清洗**\n   自动剥离 `<think>` 思考块与 Markdown 代码围栏，并截取最外层花括号，先把“看起来像 JSON 的脏文本”洗成纯净 JSON [1]。\n\n2. **第二层：Pydantic v2 强校验**\n   用 `NoteExtractionResult` 模型对洗出的 JSON 做字段类型与结构强校验，缺字段、类型不对都会在这里",
+          "usage": {
+            "prompt_tokens": 3737,
+            "completion_tokens": 1267,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3737
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q24",
+          "category": "multiturn_coref",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N23",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N23",
+            "N01",
+            "N21",
+            "N22",
+            "N03"
+          ],
+          "matched_tags": [],
+          "rewritten": true,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "知识图谱社区检测重算时的随机性如何破坏DeepSeek前缀缓存三明治Prompt结构省钱机制",
+          "retrieval_ms": 661,
+          "prepare_total_ms": 1927,
+          "total_ms": 10769,
+          "rag_hits": 2,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 5.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 62.3,
+            "cited_count": 13,
+            "valid_cite_ratio": 69.2,
+            "reason": "准确消解指代，锁定seed=42与确定性排序，因果链完整；仅个别编号如[0]疑似笔误"
+          },
+          "answer_preview": "## 答案：Louvain 随机游走的随机种子 + 输出字序的确定性\n\n你的笔记里明确记录了这个极易忽视的连锁陷阱：**Louvain 社区划分算法本身带有随机游走探索**，重算社区时若不锁定随机性，会在图谱结构完全没变的情况下悄悄击穿前缀缓存 [1]。\n\n### 具体要锁死的两个细节\n\n1. **显式固定随机种子**：调用 NetworkX 的 Louvain 时必须显式传入 `seed=42`，否则每次重算的社区归属都可能漂移 [1]。\n2. **确定性排序输出**：即便种子固定，生成全局图谱地图的文本时还必须按确定性规则排序——**社区规模降序 + 最小节点 ID 升序**，保证同样结构永远产出逐字节相同的文本 [1]。\n\n#",
+          "usage": {
+            "prompt_tokens": 3725,
+            "completion_tokens": 782,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3725
+          },
+          "error": ""
+        }
+      ],
+      "full": [
+        {
+          "qid": "Q01",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N08"
+          ],
+          "retrieved_keys": [
+            "N08",
+            "N02",
+            "N10",
+            "N22",
+            "N13",
+            "N24"
+          ],
+          "matched_tags": [
+            "SQLite",
+            "并发控制",
+            "数据一致性",
+            "数据库选型"
+          ],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "在本地 FastAPI 服务里使用 SQLite 时，哪两个 PRAGMA 配置是防止读写锁冲突和保证删除级联清理的底线？",
+          "retrieval_ms": 388,
+          "prepare_total_ms": 1454,
+          "total_ms": 12920,
+          "rag_hits": 1,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 6.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 6,
+            "valid_cite_ratio": 100.0,
+            "reason": "两个PRAGMA准确对应要点，引用[1][2][3]均支撑论点，仅延伸表格略超核心问题"
+          },
+          "answer_preview": "## 答案：两个底线 PRAGMA 配置\n\n根据你笔记中的核心结论，本地 FastAPI 服务使用 SQLite 时有**两个必须显式开启的 PRAGMA**：\n\n### 1️⃣ `PRAGMA journal_mode = WAL` —— 防读写锁冲突\n\nSQLite 默认 journal_mode 是 `DELETE`，一旦整理线程执行写入长事务，前端同时读取对话就会抛出 `database is locked` 异常。开启 WAL（写前日志）后，**读操作与写操作可以无阻塞并发执行** [1]。\n\n### 2️⃣ `PRAGMA foreign_keys = ON` —— 保证级联删除生效\n\nSQLite 默认竟然是**关闭外",
+          "usage": {
+            "prompt_tokens": 3428,
+            "completion_tokens": 1188,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3428
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q02",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N09"
+          ],
+          "retrieved_keys": [
+            "N09",
+            "N12",
+            "N03"
+          ],
+          "matched_tags": [
+            "向量检索",
+            "检索优化",
+            "精排优化",
+            "性能优化"
+          ],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "单机万级 1024 维切片下，内存 NumPy 向量粗排为什么要用 np.argpartition 而不是 argsort，大约占多少内存？",
+          "retrieval_ms": 373,
+          "prepare_total_ms": 1499,
+          "total_ms": 24074,
+          "rag_hits": 1,
+          "kg_edge_hits": 12,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 3.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 4,
+            "valid_cite_ratio": 100.0,
+            "reason": "要点全覆盖，内存与复杂度准确；引用[1]均对应来源，仅个别句未标。"
+          },
+          "answer_preview": "# 为什么用 `np.argpartition` 而不是 `argsort`？\n\n## 核心原因：只要 Top-K，不必全量排序\n\n| 方案 | 时间复杂度 | 做法 | 问题 |\n|------|-----------|------|------|\n| `np.argsort(sims)` | $O(N \\log N)$ | 把全部 $N$ 个相似度**完整排序**后再切前 K 个 | 排序了 $N-K$ 个根本不需要顺序的分数 |\n| `np.argpartition(sims, -k)[-k:]` | $O(N)$ | 基于_introselect_（快排划分思想）只保证**第 K 大位置的元素落位**、前面的都比它大，但不保",
+          "usage": {
+            "prompt_tokens": 3135,
+            "completion_tokens": 1978,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3135
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q03",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N13"
+          ],
+          "retrieved_keys": [
+            "N13",
+            "N20"
+          ],
+          "matched_tags": [
+            "桌面打包",
+            "工程排障",
+            "异步工程",
+            "并发控制"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "用 PyInstaller --noconsole 模式打包 FastAPI + pywebview 桌面应用时，为什么启动会闪退以及关窗为什么会卡死？",
+          "retrieval_ms": 361,
+          "prepare_total_ms": 1551,
+          "total_ms": 14163,
+          "rag_hits": 1,
+          "kg_edge_hits": 12,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 2.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 8,
+            "valid_cite_ratio": 100.0,
+            "reason": "两处根因与修复均准确对应证据，仅延伸段[2]的762KB细节略超检索摘要"
+          },
+          "answer_preview": "# PyInstaller `--noconsole` 打包 FastAPI + pywebview 的两个典型坑\n\n这两类故障的**共同根源**是：`--noconsole` 模式下没有真实控制台，`sys.stdout` 会变为 `None`——那些在开发终端里完全看不见的问题，打包后才暴露出来 [1]。\n\n---\n\n## 1️⃣ 启动闪退：uvicorn 日志格式化器触碰 `None`\n\n**原因链条：**\n\n```\n--noconsole → sys.stdout = None\n    → uvicorn 默认日志格式化器启动时调用 sys.stdout.isatty() 判断终端颜色\n    → 对 None 调用方法 →",
+          "usage": {
+            "prompt_tokens": 2883,
+            "completion_tokens": 1053,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2883
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q04",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N20"
+          ],
+          "retrieved_keys": [
+            "N20",
+            "N06",
+            "N13"
+          ],
+          "matched_tags": [
+            "前端渲染",
+            "安全工程",
+            "结构化输出"
+          ],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "在纯原生前端同时渲染 Markdown 和 LaTeX 公式时，如何防止类似“费用 $100 到 $200”被误识别成数学公式并杜绝 XSS？",
+          "retrieval_ms": 372,
+          "prepare_total_ms": 1459,
+          "total_ms": 31573,
+          "rag_hits": 1,
+          "kg_edge_hits": 12,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 3.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 10,
+            "valid_cite_ratio": 100.0,
+            "reason": "忠实覆盖三条红线，引用[1][3]准确；补充笔记外内容但已标注，引用[3]略牵强。"
+          },
+          "answer_preview": "# 一、问题拆解：两个正交的风险面\n\n在纯原生前端同时渲染 Markdown 与 LaTeX，需要同时防住两类事故：\n\n1. **符号二义性**：`$` 既是行内公式定界符，又是货币符号，“费用 $100 到 $200” 极易被误判为公式导致渲染崩坏；\n2. **注入风险**：Markdown 最终会产出 HTML，用户输入是不可信的，任何 `script`/事件属性残留都可能构成 XSS。\n\n你笔记中沉淀的方案恰好用“三条红线”分别卡住了这两个面 [1]。\n\n# 二、防误判：两道前置工序\n\n## 1. 代码块先行保护与定界符提取\n\n不要对整篇文本直接扫 `$`。正确顺序是：**先用正则把围栏代码块与行内代码占位保护起来，之后再提取",
+          "usage": {
+            "prompt_tokens": 3057,
+            "completion_tokens": 2798,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3057
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q05",
+          "category": "single_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N02"
+          ],
+          "retrieved_keys": [
+            "N02",
+            "N08",
+            "N22",
+            "N11",
+            "N06",
+            "N13",
+            "N04",
+            "N10"
+          ],
+          "matched_tags": [
+            "LangGraph",
+            "SQLite",
+            "异步工程",
+            "工程排障"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "为什么 LangGraph 的 SqliteSaver 在 FastAPI 异步路由里不能直接 ainvoke，项目里是怎么拆分解决的？",
+          "retrieval_ms": 348,
+          "prepare_total_ms": 1854,
+          "total_ms": 26445,
+          "rag_hits": 4,
+          "kg_edge_hits": 24,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 8.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 78.5,
+            "cited_count": 13,
+            "valid_cite_ratio": 92.3,
+            "reason": "根因与双图拆分准确，覆盖全部要点；但部分细节（如check_same_thread、外键、级联）超出检索证据，引用[2]支撑稍弱。"
+          },
+          "answer_preview": "# SqliteSaver 不能直接 ainvoke 的根因与双图拆分解法\n\n## 一、根因：纯同步检查点器撞上异步事件循环\n\n`langgraph-checkpoint-sqlite` 提供的 **SqliteSaver 是纯同步检查点器**，只提供同步读写接口。如果在 FastAPI async 路由里直接对绑定了 SqliteSaver 的编译图执行 `ainvoke()`，会触发**不支持异步调用的异常，或直接阻塞事件循环** [1]。\n\n本质矛盾在于：async 路由跑在单线程事件循环上，而检查点器内部的 SQLite 同步 I/O 一旦被 `ainvoke` 调度进循环体，整个服务其他并发请求都会被这一条同步落库卡死——",
+          "usage": {
+            "prompt_tokens": 4467,
+            "completion_tokens": 2461,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4467
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q06",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N23",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N23",
+            "N01",
+            "N21",
+            "N04",
+            "N10",
+            "N05",
+            "N16",
+            "N19",
+            "N17",
+            "N22",
+            "N14",
+            "N15"
+          ],
+          "matched_tags": [
+            "知识图谱",
+            "确定性工程",
+            "检索优化",
+            "工程排障"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "为什么知识图谱做 Louvain 社区划分时不固定随机种子，会间接导致 DeepSeek API 费用暴涨和首字变慢？",
+          "retrieval_ms": 396,
+          "prepare_total_ms": 1607,
+          "total_ms": 28287,
+          "rag_hits": 2,
+          "kg_edge_hits": 24,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 12.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 66.5,
+            "cited_count": 23,
+            "valid_cite_ratio": 73.9,
+            "reason": "因果链完整忠实，覆盖全部要点；仅个别引用编号[0]不存在，但整体引用合理。"
+          },
+          "answer_preview": "# Louvain 随机种子 → 缓存失效 → 费用与延迟的连锁反应\n\n## 一句话结论\n\nLouvain 社区划分本身带有**随机游走探索**，不固定随机种子会导致每次重算生成的【全局图谱地图】字序漂移；而这张地图被固化在问答 system prompt 顶部（`messages[0]`），字序一漂移就击破了**逐字节一致性**，DeepSeek 的 Prefix Caching 随即失效——输入 Token 回到原价（约 10 倍成本），且每轮都要全量重算 Prefill，首字延迟（TTFT）显著上升 [1][2]。\n\n## 完整因果链\n\n| 步骤 | 发生了什么 | 后果 |\n|---|---|---|\n| ① 随机源头 | ",
+          "usage": {
+            "prompt_tokens": 4160,
+            "completion_tokens": 2478,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4160
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q07",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N16",
+            "N14",
+            "N04",
+            "N10"
+          ],
+          "retrieved_keys": [
+            "N14",
+            "N16",
+            "N04",
+            "N19",
+            "N23",
+            "N10",
+            "N05",
+            "N15",
+            "N17",
+            "N22",
+            "N02",
+            "N06"
+          ],
+          "matched_tags": [
+            "认知科学",
+            "卡片盒笔记",
+            "知识图谱",
+            "标签体系"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "认知心理学中的「图式同化」和卢曼「卡片盒原子化原则」，在我们的个人知识图谱技术实现上分别对应哪两个核心机制？",
+          "retrieval_ms": 378,
+          "prepare_total_ms": 1510,
+          "total_ms": 19705,
+          "rag_hits": 2,
+          "kg_edge_hits": 24,
+          "ir": {
+            "recall_at_5": 0.75,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 12.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 10,
+            "valid_cite_ratio": 100.0,
+            "reason": "两机制对应准确、引用合法；但[2]被用于支撑未明示的INFERRED边，略有过度归因"
+          },
+          "answer_preview": "## 两个机制的一一对应\n\n| 认知/方法论理论 | 知识图谱技术机制 | 图谱边类型 |\n|---|---|---|\n| 皮亚杰「图式同化」 | **实体词典约束抽取**（先查词典、再抽取，`matched_existing_id` 复用旧节点 ID） | 同构于 [EXTRACTED] |\n| 卢曼「卡片盒原子化原则」 | **增量知识图谱**（单篇粒度实体抽取 + 外科手术式增量回滚） | 支撑 [EXTRACTED] |\n\n---\n\n### 一、图式同化 → 实体词典约束抽取\n\n皮亚杰指出，人脑并非按线性文件夹存储信息，而是维护一张由概念节点与关联边组成的语义网络；新知识若无法与已有图式节点建立挂接，几天内就会被清理遗忘 [",
+          "usage": {
+            "prompt_tokens": 4053,
+            "completion_tokens": 1881,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4053
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q08",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N10",
+            "N08",
+            "N04"
+          ],
+          "retrieved_keys": [
+            "N10",
+            "N04",
+            "N02",
+            "N17",
+            "N08",
+            "N23",
+            "N05",
+            "N14",
+            "N16",
+            "N15",
+            "N19",
+            "N24"
+          ],
+          "matched_tags": [
+            "增量更新",
+            "SQLite",
+            "实体对齐",
+            "数据一致性"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "当我修改了一篇已经整理过的笔记内容并再次点击「整理」时，底层如何协同 SQLite、内存索引和溯源表做到精准更新又不误伤其他笔记共享的概念？",
+          "retrieval_ms": 376,
+          "prepare_total_ms": 1527,
+          "total_ms": 43136,
+          "rag_hits": 2,
+          "kg_edge_hits": 21,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 12.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 95.0,
+            "cited_count": 15,
+            "valid_cite_ratio": 100.0,
+            "reason": "忠实覆盖状态机、溯源回滚、词典重抽与SQLite配置，引用准确，仅个别推断边标注稍显冗余。"
+          },
+          "answer_preview": "你这条链路本质上是一个「**状态机定位 → 外科手术式回滚 → 词典约束重抽取 → 加锁写回刷新**」的闭环。下面按执行时序拆解各层如何协同。\n\n## 阶段一：content_hash 状态机——先精准定位「哪篇脏了」\n\n- `notes` 表为每篇笔记保存「标题+正文」的 MD5 `content_hash` 与 `sync_status`（pending / organized / dirty）。当你编辑一篇已整理的笔记时，哈希比对发现变化，状态自动翻转为 `dirty` [1]。\n- 再次点击「整理」时，系统**只扫描 pending/dirty 状态的笔记**，绝不重跑未修改的旧笔记 [1]——这是「改哪篇只重整哪篇」的第一",
+          "usage": {
+            "prompt_tokens": 4100,
+            "completion_tokens": 4171,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4100
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q09",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N15",
+            "N18",
+            "N05"
+          ],
+          "retrieved_keys": [
+            "N18",
+            "N15",
+            "N05",
+            "N04",
+            "N23",
+            "N10",
+            "N17",
+            "N14",
+            "N20",
+            "N16"
+          ],
+          "matched_tags": [
+            "认知科学",
+            "学习方法",
+            "可追溯引用",
+            "上下文记忆"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "从「提取练习效应」和「费曼学习法」的角度看，为什么这个软件既要支持多轮追问问答，又要设计「一键拾取回答成笔记」和「行内来源引用」？",
+          "retrieval_ms": 392,
+          "prepare_total_ms": 1578,
+          "total_ms": 33076,
+          "rag_hits": 2,
+          "kg_edge_hits": 24,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 10.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 95.0,
+            "cited_count": 18,
+            "valid_cite_ratio": 100.0,
+            "reason": "准确串联提取练习、费曼学习法与引用机制，引用编号均对应有效来源，覆盖全部要点，仅个别推断标注可更严谨。"
+          },
+          "answer_preview": "## 一句话总览\n\n这三个功能分别扮演认知科学闭环里的三个角色：**追问制造检索压力**（提取练习）、**拾取完成洞见回流**（飞轮反哺）、**引用保证检索内容真实可溯**（抑制幻觉）。缺一不可，否则闭环会断。\n\n---\n\n## 1. 多轮追问问答 = 主动给大脑施加「提取练习」\n\n- 认知心理学的**提取练习效应**证实：反复通读或划重点只能制造“流畅性错觉”，真正加固长期记忆的关键是合上书本后迫使大脑主动检索、重建知识线索 [2]。\n- **费曼学习法**正是提取式学习的操作化版本：用大白话解释概念、接受连环追问，隐藏的逻辑断层会立刻暴露 [1]。而 AI 的多轮追问恰好扮演了**苏格拉底式对话伙伴**的角色 [1]。\n- 因此",
+          "usage": {
+            "prompt_tokens": 4072,
+            "completion_tokens": 2896,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4072
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q10",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N06",
+            "N03",
+            "N22"
+          ],
+          "retrieved_keys": [
+            "N22",
+            "N03",
+            "N06",
+            "N01",
+            "N21",
+            "N23",
+            "N02",
+            "N04"
+          ],
+          "matched_tags": [
+            "结构化输出",
+            "Prompt工程",
+            "容错设计",
+            "精排优化"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "如果整理笔记时云端 LLM 吐出了带思考标签的残缺 JSON，或者问答时云端 Rerank 接口突然超时，这两条链路分别如何降级兜底且能用 0 Token 自动化测试验证？",
+          "retrieval_ms": 359,
+          "prepare_total_ms": 1843,
+          "total_ms": 44711,
+          "rag_hits": 3,
+          "kg_edge_hits": 24,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 8.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 77.9,
+            "cited_count": 12,
+            "valid_cite_ratio": 91.7,
+            "reason": "三层防护、Rerank降级、Mock测试均忠实覆盖；仅[0]为无效编号轻微扣分"
+          },
+          "answer_preview": "这两条链路在你的知识库里恰好对应两篇容错设计笔记，而且它们共享同一套测试基建——**依赖注入 + 确定性 Mock**。下面分别拆解降级设计与验证方法。\n\n## 一、整理链路：残缺 JSON 的「三层防护 + 最终兜底」\n\n即使开启 JSON Mode，模型仍可能输出带 `<think>` 思考标签、Markdown 代码围栏或缺失必填字段的半残 JSON。整理 Agent 为此设计了逐层递进的防线 [3]：\n\n1. **第一层 · 文本清洗**：`parse_json_object` 自动剥离 `<think>` 块、剥离代码围栏、截取最外层花括号；\n2. **第二层 · 结构强校验**：用 Pydantic v2 模型 `Not",
+          "usage": {
+            "prompt_tokens": 4500,
+            "completion_tokens": 4446,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4500
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q11",
+          "category": "multi_hop",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N17",
+            "N19",
+            "N03"
+          ],
+          "retrieved_keys": [
+            "N03",
+            "N19",
+            "N17",
+            "N01",
+            "N16",
+            "N04",
+            "N23",
+            "N21",
+            "N05",
+            "N14"
+          ],
+          "matched_tags": [
+            "卡片盒笔记",
+            "标签体系",
+            "RAG",
+            "检索优化"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "为什么把「零摩擦随手记」与「受控标签词表」结合起来，既能解决人性的记录阻力，又能提升后续两阶段 RAG 检索召回？",
+          "retrieval_ms": 420,
+          "prepare_total_ms": 1606,
+          "total_ms": 25572,
+          "rag_hits": 3,
+          "kg_edge_hits": 24,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 10.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 10,
+            "valid_cite_ratio": 100.0,
+            "reason": "忠实于检索证据，覆盖核心要点，引用合理；仅检索端细节略超证据。"
+          },
+          "answer_preview": "# 「零摩擦随手记 × 受控标签词表」的组合逻辑\n\n这两者的结合之所以有效，关键在于它们**各自化解了知识流水线不同环节的矛盾，且在时间上恰好互补**：零摩擦解决「写得下来」的人性问题，受控词表在延迟整理阶段补上「找得回来」的结构质量问题。\n\n---\n\n## 一、写入端：零摩擦化解认知阻力\n\n大多数个人知识库失败，是在「记录灵感的瞬间」强迫用户做分类、排版、打标、建链——认知摩擦一高，用户要么停止记录，要么沦为只收藏不消化的“松鼠党” [3]。符合人性的做法是**读写解耦**：平时用零摩擦、0 等待的「待整理池」秒存随想，不强求当下起标题、想全标签；等积攒到一定数量再一键触发异步批处理，由 Agent 集中完成标题提炼、标签归类与图",
+          "usage": {
+            "prompt_tokens": 4420,
+            "completion_tokens": 2283,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4420
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q12",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N17",
+            "N19"
+          ],
+          "retrieved_keys": [
+            "N17",
+            "N04",
+            "N16",
+            "N18",
+            "N19",
+            "N14",
+            "N23",
+            "N10",
+            "N05",
+            "N15"
+          ],
+          "matched_tags": [
+            "知识管理",
+            "标签体系",
+            "工作流设计",
+            "卡片盒笔记"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "我平时看到好文章总爱收藏，结果既懒得立刻归类，回头又发现同类标签建了一大堆重名的，根本查不到，有什么治本的工作流思路？",
+          "retrieval_ms": 374,
+          "prepare_total_ms": 1469,
+          "total_ms": 20170,
+          "rag_hits": 1,
+          "kg_edge_hits": 23,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 10.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 19,
+            "valid_cite_ratio": 100.0,
+            "reason": "忠实覆盖两大要点，引用准确；仅个别推断关系标注稍显冗余。"
+          },
+          "answer_preview": "你描述的现象其实有两个病灶，且互相强化：一是**录入瞬间认知摩擦过高**导致只收藏不消化，二是**自由打标缺乏约束**导致标签碎片化。你的笔记库里恰好沉淀了一套完整的治本方案，我帮你串起来。\n\n## 一、诊断：问题根源不在“懒”，而在工作流设计\n\n「收藏瞬间强迫归类」本身就是反人性的。认知摩擦一高，用户要么干脆停止记录，要么变成只收藏不消化的“松鼠党” [1]。而标签碎片化正是松鼠模式的后遗症：放任自由打标，同一个概念会衍生出 LLM / 大模型 / 大语言模型 / AI模型 一堆同义标签，彻底丧失聚合检索价值 [5]。\n\n## 二、治本思路一：读写解耦——录入时什么都别做\n\n更符合人性的工作流是**读写解耦** [1]：\n\n| 阶",
+          "usage": {
+            "prompt_tokens": 3827,
+            "completion_tokens": 1784,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3827
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q13",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N22",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N22",
+            "N23",
+            "N01",
+            "N13",
+            "N21",
+            "N02",
+            "N04",
+            "N06",
+            "N11"
+          ],
+          "matched_tags": [
+            "自动化测试",
+            "缓存优化",
+            "确定性工程",
+            "工程排障"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "不想每次改动代码都花真金白银调大模型接口，还想防止别人改代码悄悄把省钱机制搞坏，工程上应该怎么写测试？",
+          "retrieval_ms": 474,
+          "prepare_total_ms": 1643,
+          "total_ms": 35587,
+          "rag_hits": 1,
+          "kg_edge_hits": 24,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 9.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 53.2,
+            "cited_count": 22,
+            "valid_cite_ratio": 59.1,
+            "reason": "忠实覆盖两大要点，引用基本准确，个别编号如[0]为格式瑕疵，整体优秀。"
+          },
+          "answer_preview": "# 两个诉求，两道防线\n\n你的问题其实是两件事：**“测试别烧钱”** 靠依赖注入 + 确定性 Mock 实现 0 Token 回归；**“省钱机制别被悄悄弄坏”** 靠红线断言把缓存依赖变成测试失败。二者在你的知识库里恰好是一条完整的工程闭环 [1]。\n\n---\n\n## 一、第一道防线：依赖注入 + 确定性 Mock，让测试 0 Token\n\n含 LLM 的系统最怕“改一行 Prompt 或存储逻辑就隐蔽炸掉”，而每次跑真实 API 又烧钱且结果随机不可复现。解法是：\n\n1. **把云端客户端抽象为可注入依赖**：`AppRuntime(llm_client=mock)`，测试时注入 Mock，生产时注入真实客户端；\n2. **M",
+          "usage": {
+            "prompt_tokens": 3968,
+            "completion_tokens": 3452,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3968
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q14",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N13",
+            "N20",
+            "N24"
+          ],
+          "retrieved_keys": [
+            "N13",
+            "N08",
+            "N20",
+            "N24"
+          ],
+          "matched_tags": [
+            "桌面打包",
+            "离线架构",
+            "安全工程",
+            "日志审计"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "我想把自己写的个人知识库软件打包发给朋友断网也能用，同时要保护好他们的私密密钥不被打印泄露，需要注意哪些坑？",
+          "retrieval_ms": 415,
+          "prepare_total_ms": 1464,
+          "total_ms": 20767,
+          "rag_hits": 2,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 4.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 25,
+            "valid_cite_ratio": 100.0,
+            "reason": "覆盖全部要点且引用准确，仅个别细节（如RLock边标注）略有推测但已说明。"
+          },
+          "answer_preview": "把软件发给朋友离线使用 + 保护密钥安全，你的知识库正好完整覆盖了这两条线。下面按「**断网可用性**」和「**密钥/隐私安全**」两大主线，把坑逐一拆解。\n\n---\n\n## 一、断网可渲染：前端离线 vendor 打包是前提\n\n朋友拿到软件后大概率处于无网环境，任何指向 CDN 的 `<script>` 都会让界面渲染瘫痪。核心做法：\n\n- **全量本地托管**：将 marked、DOMPurify、highlight.js 与 KaTeX 等渲染库全部放进 `static/vendor/`，不依赖任何外网资源 [3]\n- **瘦身 KaTeX**：无需携带全部字体，仅保留 woff2 字体（总计约 762 KB），既离线可用又控",
+          "usage": {
+            "prompt_tokens": 3578,
+            "completion_tokens": 1875,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3578
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q15",
+          "category": "tag_semantic",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N05",
+            "N21"
+          ],
+          "retrieved_keys": [
+            "N05",
+            "N22",
+            "N04",
+            "N23",
+            "N10",
+            "N16",
+            "N21",
+            "N17",
+            "N01",
+            "N14",
+            "N15",
+            "N19",
+            "N20"
+          ],
+          "matched_tags": [
+            "可追溯引用",
+            "确定性工程",
+            "实体对齐",
+            "知识图谱"
+          ],
+          "rewritten": false,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "大模型胡说八道、把猜出来的关系当成板上钉钉的事实输出给用户，怎么从建库到前端展示全链路遏制？",
+          "retrieval_ms": 380,
+          "prepare_total_ms": 1571,
+          "total_ms": 72263,
+          "rag_hits": 2,
+          "kg_edge_hits": 24,
+          "ir": {
+            "recall_at_5": 0.5,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 13.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 79.1,
+            "cited_count": 29,
+            "valid_cite_ratio": 93.1,
+            "reason": "覆盖全部要点且忠实证据，仅个别推测边未标引用，整体优秀。"
+          },
+          "answer_preview": "## 先定位病根\n\n“把猜测说成铁证”不是单一环节的锅，而是**四个环节同时失守**：抽取时没区分证据与推测 → 检索时不分置信度全喂给模型 → 生成时没有溯源压力 → 前端没有核验入口。你的知识库里恰好沉淀了一条完整的防御链，按流程拆成六道防线：\n\n```\n笔记写入（异步整理）──▶ 抽取：词典约束 + 三档置信度分级\n        │\n        ▼\n   增量知识图谱（边分级存储）\n        │\n        ▼\n  BFS 子图检索（高置信度优先）\n        │\n        ▼\n system prompt（审慎措辞 + 编号片段喂入）──▶ 句末输出 [1][2]\n        │\n       ",
+          "usage": {
+            "prompt_tokens": 4146,
+            "completion_tokens": 7640,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4146
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q16",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N01",
+            "N04",
+            "N09",
+            "N10",
+            "N17",
+            "N23"
+          ],
+          "retrieved_keys": [
+            "N01",
+            "N17",
+            "N19",
+            "N23",
+            "N04",
+            "N10",
+            "N09",
+            "N03",
+            "N21",
+            "N22",
+            "N05",
+            "N14",
+            "N15",
+            "N12"
+          ],
+          "matched_tags": [
+            "检索优化",
+            "缓存优化",
+            "增量更新",
+            "性能优化"
+          ],
+          "rewritten": false,
+          "query_intent": "global",
+          "effective_top_k": 9,
+          "search_query": "通览我全部笔记，这套个人知识系统为了「降低 Token 成本与检索延迟」，从录入、整理到问答一共设计了哪几道关键防线？",
+          "retrieval_ms": 404,
+          "prepare_total_ms": 1444,
+          "total_ms": 44018,
+          "rag_hits": 3,
+          "kg_edge_hits": 28,
+          "ir": {
+            "recall_at_5": 0.6667,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 14.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 69.8,
+            "cited_count": 29,
+            "valid_cite_ratio": 93.1,
+            "reason": "四道防线覆盖完整、因果链清晰；但[9]与[0]为伪造编号，且部分细节超出检索证据"
+          },
+          "answer_preview": "# 全链路「降本增效」防线盘点\n\n通览你的知识图谱后可以提炼出一条总设计哲学：**能不花的 Token 绝不花、必须花的尽量命中缓存、必须算的尽量留在内存里**。这条哲学贯穿录入 → 整理 → 图谱维护 → 检索 → 问答 → 工程守护六个环节，形成层层设防的体系。\n\n## 快速总览表\n\n| 环节 | 防线 | 核心机制 | 直接收益 |\n|---|---|---|---|\n| 录入 | 读写解耦工作流 | 零摩擦秒存 + Agent 异步批处理 [2] | 整理成本集中批量化摊薄 |\n| 整理 | 实体词典约束抽取 | 先查词典、复用旧节点 ID [5] | 防重复造节点，图谱不膨胀 |\n| 整理 | 增量图谱 + 外科手术式回滚",
+          "usage": {
+            "prompt_tokens": 4782,
+            "completion_tokens": 4194,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4782
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q17",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N08",
+            "N09",
+            "N12"
+          ],
+          "retrieved_keys": [
+            "N12",
+            "N09"
+          ],
+          "matched_tags": [
+            "存储架构",
+            "检索优化",
+            "分布式检索",
+            "数据库选型"
+          ],
+          "rewritten": false,
+          "query_intent": "global",
+          "effective_top_k": 9,
+          "search_query": "综合我笔记里提到的本地单机方案和企业分布式方案，数据规模从百级、万级一路涨到千万级时，存储与检索架构应该如何演进？",
+          "retrieval_ms": 429,
+          "prepare_total_ms": 1893,
+          "total_ms": 43817,
+          "rag_hits": 1,
+          "kg_edge_hits": 8,
+          "ir": {
+            "recall_at_5": 0.6667,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 2.0
+          },
+          "judge": {
+            "faithfulness": 90.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 12,
+            "valid_cite_ratio": 100.0,
+            "reason": "三阶段演进完整覆盖要点，引用[1][2]准确对应；百万级过渡带诚实标注为通用补充，无编造。"
+          },
+          "answer_preview": "# 向量检索架构随数据规模的演进路线\n\n结合你笔记中「单机轻量派」与「企业分布式派」两条脉络，可以用一条清晰的分水岭来概括：**在内存装得下全量向量矩阵之前，进程内 NumPy 是性价比之王；一旦触及内存与并发上限，才值得为分布式引擎付出运维代价。**\n\n## 一、规模—内存对照：演进的物理依据\n\n向量矩阵的内存占用是决定架构的第一性约束（1024 维 float32）：\n\n$$M = N \\times 1024 \\times 4 \\text{ bytes}$$\n\n| 语料规模 | 向量矩阵内存 | 推荐架构 | 关键技术 |\n|---|---|---|---|\n| 百级 | < 1 MB | 进程内暴力检索 | NumPy 全量点",
+          "usage": {
+            "prompt_tokens": 2632,
+            "completion_tokens": 3982,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2632
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q18",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N02",
+            "N06",
+            "N07",
+            "N11",
+            "N21",
+            "N22"
+          ],
+          "retrieved_keys": [
+            "N07",
+            "N22",
+            "N17",
+            "N02",
+            "N11",
+            "N18",
+            "N04",
+            "N06",
+            "N23",
+            "N10",
+            "N05"
+          ],
+          "matched_tags": [
+            "Agent架构",
+            "工作流设计",
+            "工程架构",
+            "SSE"
+          ],
+          "rewritten": false,
+          "query_intent": "global",
+          "effective_top_k": 9,
+          "search_query": "总结我关于 AI Agent 工程架构的所有笔记，一个稳健的生产级 Agent 在编排、工具扩展、流式通信和质量评测上分别应遵循哪些核心设计？",
+          "retrieval_ms": 380,
+          "prepare_total_ms": 1863,
+          "total_ms": 41929,
+          "rag_hits": 1,
+          "kg_edge_hits": 28,
+          "ir": {
+            "recall_at_5": 0.6667,
+            "mrr": 1.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 11.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 85.0,
+            "citation_accuracy": 75.8,
+            "cited_count": 19,
+            "valid_cite_ratio": 94.7,
+            "reason": "四维覆盖完整、诚实标注未命中评测原文；但[0]为非法编号，且部分细节超出检索片段。"
+          },
+          "answer_preview": "# 生产级 AI Agent 工程架构：你笔记体系的四大支柱总结\n\n结合你的知识图谱（96 概念 / 109 关系）与本次命中的原文片段，一套稳健的生产级 Agent 在四个层面上的核心设计可以归纳如下：\n\n---\n\n## 一、编排层：LangGraph 状态图 + 同步/异步双图拆分\n\n这是你笔记中着墨最重的架构决策，核心是一条「踩坑→对策」链路：\n\n- **主编排框架选 LangGraph**，通过编译图绑定 checkpointer 实现多轮 Agent 的状态持久化 [4]\n- **关键约束**：`langgraph-checkpoint-sqlite` 提供的 SqliteSaver 是**纯同步检查点器**，在 Fast",
+          "usage": {
+            "prompt_tokens": 4235,
+            "completion_tokens": 4439,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4235
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q19",
+          "category": "global_synthesis",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N14",
+            "N15",
+            "N16",
+            "N17",
+            "N18",
+            "N04"
+          ],
+          "retrieved_keys": [
+            "N15",
+            "N04",
+            "N16",
+            "N17",
+            "N18",
+            "N19",
+            "N14",
+            "N23",
+            "N10",
+            "N05"
+          ],
+          "matched_tags": [
+            "认知科学",
+            "工程架构",
+            "知识管理",
+            "卡片盒笔记"
+          ],
+          "rewritten": false,
+          "query_intent": "global",
+          "effective_top_k": 9,
+          "search_query": "跨越我的「读书与复盘」和「AI 工程」两类笔记，认知科学里的记忆规律是如何直接映射到软件架构设计中的？请系统串联。",
+          "retrieval_ms": 400,
+          "prepare_total_ms": 1815,
+          "total_ms": 62235,
+          "rag_hits": 1,
+          "kg_edge_hits": 28,
+          "ir": {
+            "recall_at_5": 0.8333,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 10.0
+          },
+          "judge": {
+            "faithfulness": 85.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 90.0,
+            "citation_accuracy": 90.0,
+            "cited_count": 29,
+            "valid_cite_ratio": 100.0,
+            "reason": "忠实映射四要点，仅个别引申未标注；引用规范，覆盖全面。"
+          },
+          "answer_preview": "# 认知科学 → 软件架构：你知识库里的「同构」主线\n\n两类笔记看似分属两个世界，但你的知识图谱其实已经埋好了一条完整映射链。**枢纽是一个「同构」判断：人脑以「概念节点 + 关联边」构成的语义网络存储知识 [3]，而知识图谱在数据结构上与之完全同构**。值得注意的是，`图式同化 —[同构于]→ 实体词典约束抽取` 这条边在你图谱中标注为 **EXTRACTED** 而非 INFERRED——说明你已在笔记中明确把这个跨域桥梁沉淀下来了 [3]。下面按架构分层逐条串联。\n\n## 一、存储层：图式同化 → 实体词典约束抽取\n\n| 认知侧（读书与复盘） | 工程侧（AI 工程） |\n|---|---|\n| 皮亚杰图式同化：新知识必须挂接",
+          "usage": {
+            "prompt_tokens": 4117,
+            "completion_tokens": 6368,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4117
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q20",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [
+            "N21",
+            "N04",
+            "N23",
+            "N10",
+            "N05",
+            "N16",
+            "N03",
+            "N19"
+          ],
+          "matched_tags": [
+            "知识图谱",
+            "检索优化",
+            "性能优化",
+            "工程排障"
+          ],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "根据我的笔记，我总结的「Neo4j Cypher 千万级图查询调优三原则」具体是哪三条？",
+          "retrieval_ms": 362,
+          "prepare_total_ms": 1433,
+          "total_ms": 32447,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 8.0,
+            "zero_false_positive": 0.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 95.0,
+            "cited_count": 2,
+            "valid_cite_ratio": 100.0,
+            "reason": "明确拒答未编造笔记，引用[3][2]支撑旁证；通用知识已标注非笔记内容，略偏长"
+          },
+          "answer_preview": "## 检索结果说明：未命中，无法替你“回忆”\n\n需要先诚实说明：在本次检索命中的知识子图（增量知识图谱、三层评测框架、实体词典约束抽取、两阶段检索、Prefix Caching、LangGraph 等 8 个实体）与 4 条来源笔记中，**没有任何与 Neo4j / Cypher 查询调优相关的内容**。因此我无法确认你的知识库里存在这份「三原则」总结，也不能凭空编造一份冒充你的笔记。\n\n两个值得注意的旁证：\n\n- 你笔记中记录的知识图谱方案是**在内存中零 Token 运行 NetworkX 做 Louvain 社区划分** [3]，说明你当前系统的图存储层并未采用 Neo4j——这条总结要么尚未写入知识库，要么属于其他项目/阅读",
+          "usage": {
+            "prompt_tokens": 3255,
+            "completion_tokens": 2716,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3255
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q21",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [
+            "N22",
+            "N06",
+            "N12",
+            "N03",
+            "N02",
+            "N04",
+            "N11"
+          ],
+          "matched_tags": [
+            "分布式检索",
+            "容错设计"
+          ],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我的笔记里记录的 Kubernetes StatefulSet 跨可用区容灾以及 Raft 选主超时参数建议值是多少？",
+          "retrieval_ms": 341,
+          "prepare_total_ms": 1699,
+          "total_ms": 20098,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 7.0,
+            "zero_false_positive": 0.0
+          },
+          "judge": {
+            "faithfulness": 98.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 95.0,
+            "cited_count": 5,
+            "valid_cite_ratio": 100.0,
+            "reason": "诚实拒答并明确区分笔记与通用知识，引用编号均对应真实来源，无编造。"
+          },
+          "answer_preview": "# 检索结果说明：您的笔记中未命中相关记录\n\n先说结论：**本次检索没有在您的知识库中找到关于 Kubernetes StatefulSet 跨可用区容灾或 Raft 选主超时参数的任何笔记**，因此无法给出“您笔记里记录的建议值”——如果我编造一个具体数字，反而是对您知识库的污染。\n\n## 一、本次检索实际命中的内容\n\n您的图谱子图命中的均为 **RAG 检索链路与 Agent 编排**相关的笔记，与提问主题仅间接相关：\n\n- 分布式系统层面的笔记只有向量数据库选型：Qdrant（Rust 实现、支持量化压缩与 Payload 标量过滤）和 Milvus（存算分离架构）被归类为外部向量数据库 [3]，但其中**并未涉及 Raft ",
+          "usage": {
+            "prompt_tokens": 3326,
+            "completion_tokens": 1597,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3326
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q22",
+          "category": "negative_reject",
+          "is_negative": true,
+          "gold_note_keys": [],
+          "retrieved_keys": [
+            "N01",
+            "N23",
+            "N21",
+            "N03",
+            "N22"
+          ],
+          "matched_tags": [],
+          "rewritten": false,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "我在笔记里写的「LoRA 微调 Qwen-72B 时的最优 rank、alpha 与学习率实验对比数据」结论是什么？",
+          "retrieval_ms": 337,
+          "prepare_total_ms": 1443,
+          "total_ms": 15320,
+          "rag_hits": 0,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 0.0,
+            "mrr": 0.0,
+            "full_coverage": 0.0,
+            "retrieved_count": 5.0,
+            "zero_false_positive": 0.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 90.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 100.0,
+            "cited_count": 0,
+            "valid_cite_ratio": 100.0,
+            "reason": "诚实拒答未编造笔记数据，通用知识明确标注非笔记结论，略偏长"
+          },
+          "answer_preview": "# 关于「LoRA 微调 Qwen-72B 实验对比数据」的查询结果\n\n## ⚠️ 未在你的知识库中命中\n\n很抱歉，**当前知识图谱检索没有找到这条笔记**。本轮命中的关联子图全部集中在 **RAG 检索链路与前缀缓存** 主题上，包括：\n\n| 命中主题 | 相关实体 |\n|---|---|\n| 两阶段检索 | bge-m3 双塔粗排、bge-reranker-v2-m3 精排、Rerank 超时降级 |\n| 前缀缓存优化 | Prefix Caching、DeepSeek、三明治 Prompt 结构、Louvain 字序漂移 |\n| 系统评测 | 三层评测框架、LightRAG、HippoRAG 2、RAGAS |\n\n这些内容与 ",
+          "usage": {
+            "prompt_tokens": 3266,
+            "completion_tokens": 1262,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3266
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q23",
+          "category": "multiturn_coref",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N06"
+          ],
+          "retrieved_keys": [
+            "N06",
+            "N04",
+            "N23",
+            "N10",
+            "N17",
+            "N22",
+            "N05",
+            "N01",
+            "N14",
+            "N02",
+            "N11",
+            "N15"
+          ],
+          "matched_tags": [
+            "知识图谱",
+            "增量更新",
+            "结构化输出",
+            "容错设计"
+          ],
+          "rewritten": true,
+          "query_intent": "local",
+          "effective_top_k": 5,
+          "search_query": "增量整理笔记的抽取环节中模型输出带思考标签的畸形JSON如何容错处理",
+          "retrieval_ms": 613,
+          "prepare_total_ms": 1936,
+          "total_ms": 15556,
+          "rag_hits": 2,
+          "kg_edge_hits": 18,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 12.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 85.0,
+            "cited_count": 4,
+            "valid_cite_ratio": 100.0,
+            "reason": "三层防护与降级链条完整忠实；[2]联动属合理延伸但略超原文，引用基本准确"
+          },
+          "answer_preview": "抽取环节对畸形 JSON 有一套「三层防护 + 兜底降级」的完整容错设计，即使开启了 JSON Mode，大模型偶尔仍会吐出带 `<think>` 思考标签、Markdown 代码围栏或缺失必填字段的半残 JSON，系统会逐层拦截 [1]：\n\n## 三层防护流水线\n\n```\nLLM 原始输出\n   │\n   ▼\n① parse_json_object 预清洗 ──── 剥离 <think> 块、剥掉 ``` 围栏、截取最外层花括号\n   │\n   ▼\n② Pydantic v2 强校验 ──────── NoteExtractionResult 模型校验字段类型与结构\n   │\n   ▼ 失败？\n③ LangGraph 条件边自纠重",
+          "usage": {
+            "prompt_tokens": 3776,
+            "completion_tokens": 1423,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 3776
+          },
+          "error": ""
+        },
+        {
+          "qid": "Q24",
+          "category": "multiturn_coref",
+          "is_negative": false,
+          "gold_note_keys": [
+            "N23",
+            "N01"
+          ],
+          "retrieved_keys": [
+            "N23",
+            "N01",
+            "N21",
+            "N04",
+            "N10",
+            "N05",
+            "N14",
+            "N22",
+            "N17",
+            "N15",
+            "N16"
+          ],
+          "matched_tags": [
+            "知识图谱",
+            "缓存优化",
+            "Prompt工程",
+            "确定性工程"
+          ],
+          "rewritten": true,
+          "query_intent": "multi_hop",
+          "effective_top_k": 7,
+          "search_query": "知识图谱社区检测重算时的随机性问题如何破坏DeepSeek前缀缓存省钱机制",
+          "retrieval_ms": 600,
+          "prepare_total_ms": 1981,
+          "total_ms": 14708,
+          "rag_hits": 2,
+          "kg_edge_hits": 24,
+          "ir": {
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "full_coverage": 1.0,
+            "retrieved_count": 11.0
+          },
+          "judge": {
+            "faithfulness": 95.0,
+            "answer_relevancy": 95.0,
+            "comprehensiveness": 95.0,
+            "citation_accuracy": 64.3,
+            "cited_count": 7,
+            "valid_cite_ratio": 71.4,
+            "reason": "准确消解指代，seed=42与确定性排序双要点齐全，引用[1][2][8]均对应支撑，仅小结处编号略冗余"
+          },
+          "answer_preview": "# 击穿点：Louvain 随机游走的种子未固定\n\n## 核心细节：必须显式传 `seed=42`\n\n你的笔记里记录了一个极易忽视的连锁效应——Louvain 社区划分本身带有**随机游走探索**成分。增量并图后系统会在内存中零 Token 运行 NetworkX 的 Louvain 算法划分主题社区，再生成约千字内的浓缩【全局图谱地图】固化到问答 system prompt 顶部。但只要调用时没有显式传 `seed=42` 固定随机种子，**即便知识图谱结构完全没变**，每次服务重启或重算后生成的全局地图字序都会漂移 [1]。\n\n## 双重确定性，缺一不可\n\n笔记明确指出固定种子只是第一层，还需配合**确定性输出排序**才能保证逐",
+          "usage": {
+            "prompt_tokens": 4232,
+            "completion_tokens": 1098,
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 4232
+          },
+          "error": ""
+        }
+      ]
+    }
+  },
+  "phase4_prompt_cache": {
+    "prefix_hash_invariant": true,
+    "avg_cache_hit_rate_turn2_to_6_pct": 10.5,
+    "total_prompt_tokens": 37160,
+    "total_cache_hit_tokens": 4224,
+    "overall_input_cost_saving_pct": 10.2,
+    "turns": [
+      {
+        "turn": 1,
+        "question": "先帮我梳理一下：我的笔记里为什么强调把动态检索内容放在 user 消息尾",
+        "prompt_tokens": 3508,
+        "cache_hit_tokens": 0,
+        "cache_miss_tokens": 3508,
+        "cache_hit_rate_pct": 0.0,
+        "input_cost_saving_pct": 0.0,
+        "static_prefix_hash": "a4adc4ae48eb9712",
+        "rewritten": false,
+        "matched_tags": [
+          "Prompt工程",
+          "RAG",
+          "检索优化",
+          "上下文记忆"
+        ],
+        "elapsed_ms": 28171
+      },
+      {
+        "turn": 2,
+        "question": "那为什么知识图谱的 Louvain 社区聚类必须固定 seed=42，这",
+        "prompt_tokens": 4963,
+        "cache_hit_tokens": 0,
+        "cache_miss_tokens": 4963,
+        "cache_hit_rate_pct": 0.0,
+        "input_cost_saving_pct": 0.0,
+        "static_prefix_hash": "a4adc4ae48eb9712",
+        "rewritten": true,
+        "matched_tags": [
+          "知识图谱",
+          "确定性工程",
+          "缓存优化",
+          "检索优化"
+        ],
+        "elapsed_ms": 32388
+      },
+      {
+        "turn": 3,
+        "question": "在多轮对话里，LangGraph 的 SqliteSaver 是怎么配合",
+        "prompt_tokens": 6137,
+        "cache_hit_tokens": 0,
+        "cache_miss_tokens": 6137,
+        "cache_hit_rate_pct": 0.0,
+        "input_cost_saving_pct": 0.0,
+        "static_prefix_hash": "a4adc4ae48eb9712",
+        "rewritten": true,
+        "matched_tags": [
+          "LangGraph",
+          "SQLite",
+          "上下文记忆",
+          "LLM架构"
+        ],
+        "elapsed_ms": 39163
+      },
+      {
+        "turn": 4,
+        "question": "如果对话越来越长，早期轮次会不会把上下文撑爆？我的笔记里提到的记忆与检索",
+        "prompt_tokens": 6923,
+        "cache_hit_tokens": 0,
+        "cache_miss_tokens": 6923,
+        "cache_hit_rate_pct": 0.0,
+        "input_cost_saving_pct": 0.0,
+        "static_prefix_hash": "a4adc4ae48eb9712",
+        "rewritten": true,
+        "matched_tags": [
+          "上下文记忆",
+          "LangGraph",
+          "RAG",
+          "检索优化"
+        ],
+        "elapsed_ms": 42902
+      },
+      {
+        "turn": 5,
+        "question": "回头看检索阶段，两阶段 RAG 里的 bge-m3 和 bge-rera",
+        "prompt_tokens": 7567,
+        "cache_hit_tokens": 0,
+        "cache_miss_tokens": 7567,
+        "cache_hit_rate_pct": 0.0,
+        "input_cost_saving_pct": 0.0,
+        "static_prefix_hash": "a4adc4ae48eb9712",
+        "rewritten": true,
+        "matched_tags": [
+          "RAG",
+          "向量检索",
+          "检索优化",
+          "精排优化"
+        ],
+        "elapsed_ms": 49737
+      },
+      {
+        "turn": 6,
+        "question": "最后综合前面几轮，如果我要把这套笔记库打包成离线桌面版并保证测试零费用，",
+        "prompt_tokens": 8062,
+        "cache_hit_tokens": 4224,
+        "cache_miss_tokens": 3838,
+        "cache_hit_rate_pct": 52.4,
+        "input_cost_saving_pct": 47.2,
+        "static_prefix_hash": "a4adc4ae48eb9712",
+        "rewritten": true,
+        "matched_tags": [
+          "桌面打包",
+          "离线架构",
+          "自动化测试",
+          "工程架构"
+        ],
+        "elapsed_ms": 49334
+      }
+    ]
+  }
+}

@@ -190,17 +190,27 @@ class AblationChatService(ChatAgentService):
     async def _node_rewrite_query(self, state: ChatPrepareState) -> dict[str, Any]:
         if self.allow_tag_extract:
             return await super()._node_rewrite_query(state)
-        # 消融关闭多标签提取：若需要多轮追问改写仍正常改写，但不传入标签词表也不返回 matched_tags
+        # 消融关闭多标签提取：若需要多轮追问改写仍正常改写，但不返回 matched_tags，且固定局部意图以保持纯基线公平
         raw_query = state["raw_query"].strip()
         history = state.get("clean_history") or []
         enable_rw = bool(state.get("enable_query_rewrite", True))
         if not (enable_rw and len(history) >= 2):
-            return {"search_query": raw_query, "rewritten": False, "matched_tags": []}
+            return {
+                "search_query": raw_query,
+                "rewritten": False,
+                "matched_tags": [],
+                "query_intent": "local",
+                "precomputed_query_vec": None,
+                "precompute_warning": "",
+            }
         res = await super()._node_rewrite_query(state)
         return {
             "search_query": res.get("search_query", raw_query),
             "rewritten": bool(res.get("rewritten", False)),
             "matched_tags": [],
+            "query_intent": "local",
+            "precomputed_query_vec": None,
+            "precompute_warning": "",
         }
 
     async def _node_assemble_prompt(self, state: ChatPrepareState) -> dict[str, Any]:
@@ -617,8 +627,9 @@ ABLATION_MODES = [
 async def run_phase3_ablation(
     api_settings: dict[str, str],
     id_to_key: dict[int, str],
+    only_modes: set[str] | None = None,
 ) -> dict[str, Any]:
-    print("\n[Phase 3] 运行 4 组消融对照 × 24 道复杂场景题（真实检索 + 生成 + 盲评裁判）...", flush=True)
+    print("\n[Phase 3] 运行消融对照 × 24 道复杂场景题（真实检索 + 生成 + 盲评裁判）...", flush=True)
     db = Database(SANDBOX_DIR)
     db.save_settings(api_settings)
     vs = VectorStore()
@@ -629,8 +640,9 @@ async def run_phase3_ablation(
     judge_client = CloudLLMClient()
     sem = asyncio.Semaphore(4)
     all_runs: dict[str, list[dict[str, Any]]] = {}
+    active_modes = [m for m in ABLATION_MODES if not only_modes or m["id"] in only_modes]
 
-    for mode in ABLATION_MODES:
+    for mode in active_modes:
         mid = mode["id"]
         print(f"\n  --- 模式 [{mid}] {mode['label']} ---", flush=True)
         client = MeteredCloudLLMClient()
@@ -706,8 +718,11 @@ async def run_phase3_ablation(
                     "retrieved_keys": retrieved_keys,
                     "matched_tags": meta.get("matched_tags") or [],
                     "rewritten": bool(meta.get("rewritten", False)),
+                    "query_intent": meta.get("query_intent", "local"),
+                    "effective_top_k": int(meta.get("effective_top_k", 5)),
                     "search_query": meta.get("search_query", ""),
                     "retrieval_ms": int(meta.get("elapsed_ms", 0)),
+                    "prepare_total_ms": int(meta.get("prepare_total_ms", meta.get("elapsed_ms", 0))),
                     "total_ms": total_ms,
                     "rag_hits": len(rag_refs),
                     "kg_edge_hits": len(kg_edges),
@@ -734,10 +749,11 @@ async def run_phase3_ablation(
             avg_cit = statistics.mean(x["judge"]["citation_accuracy"] for x in mode_results)
             neg_faith = statistics.mean(x["judge"]["faithfulness"] for x in neg)
             p50_ret = statistics.median(x["retrieval_ms"] for x in mode_results)
+            p50_prep = statistics.median(x["prepare_total_ms"] for x in mode_results)
             print(
                 f"  => [{mid}] Recall@5={avg_r5:.1f}% | MRR={avg_mrr:.1f}% | 全证据覆盖={avg_cov:.1f}% | "
                 f"Faith={avg_faith:.1f} (拒答={neg_faith:.1f}) | Rel={avg_rel:.1f} | Comp={avg_comp:.1f} | "
-                f"Cite={avg_cit:.1f} | 检索P50={p50_ret:.0f}ms",
+                f"Cite={avg_cit:.1f} | 端到端准备P50={p50_prep:.0f}ms (hybrid={p50_ret:.0f}ms)",
                 flush=True,
             )
         finally:
@@ -746,7 +762,7 @@ async def run_phase3_ablation(
     # 汇总聚合表（总体 + 分 5 类场景）
     summary_by_mode: dict[str, Any] = {}
     categories = ["single_hop", "multi_hop", "tag_semantic", "global_synthesis", "multiturn_coref", "negative_reject"]
-    for mode in ABLATION_MODES:
+    for mode in active_modes:
         mid = mode["id"]
         rows = all_runs[mid]
         pos = [x for x in rows if not x["is_negative"]]
@@ -766,6 +782,7 @@ async def run_phase3_ablation(
                 "citation_accuracy": round(statistics.mean(x["judge"]["citation_accuracy"] for x in crows), 1),
             }
         ret_ms_list = sorted(x["retrieval_ms"] for x in rows)
+        prep_ms_list = sorted(x["prepare_total_ms"] for x in rows)
         p95_idx = min(len(ret_ms_list) - 1, int(len(ret_ms_list) * 0.95))
         summary_by_mode[mid] = {
             "label": mode["label"],
@@ -779,6 +796,8 @@ async def run_phase3_ablation(
                 "citation_accuracy": round(statistics.mean(x["judge"]["citation_accuracy"] for x in rows), 1),
                 "retrieval_p50_ms": round(statistics.median(ret_ms_list), 1),
                 "retrieval_p95_ms": round(ret_ms_list[p95_idx], 1),
+                "prepare_p50_ms": round(statistics.median(prep_ms_list), 1),
+                "prepare_p95_ms": round(prep_ms_list[p95_idx], 1),
                 "total_p50_ms": round(statistics.median(x["total_ms"] for x in rows), 1),
             },
             "by_category": by_cat,
@@ -985,10 +1004,14 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description="朝花夕拾开源标准评测套件")
     parser.add_argument("--offline-only", action="store_true", help="仅运行 0-Token 离线扩展性压测")
     parser.add_argument("--reuse-index", action="store_true", help="复用已有沙盒 24 篇索引")
+    parser.add_argument("--only-modes", type=str, default="", help="仅重跑指定消融模式（逗号分隔，如 full），其余从现有 raw_results.json 合并")
+    parser.add_argument("--skip-inc-cache", action="store_true", help="跳过 Phase 2 增量与 Phase 4 缓存（复测消融时节省时间）")
     args = parser.parse_args()
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     out_file = RESULTS_DIR / "raw_results.json"
+    existing_report = json.loads(out_file.read_text(encoding="utf-8")) if out_file.is_file() else {}
+    only_modes = {x.strip() for x in args.only_modes.split(",") if x.strip()} if args.only_modes else None
 
     t_all = time.perf_counter()
     report: dict[str, Any] = {
@@ -1020,13 +1043,27 @@ async def main() -> None:
         report["phase1_indexing"] = p1
         out_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-        report["phase2_incremental"] = await run_phase2_incremental(api_settings, p1)
+        if args.skip_inc_cache and "phase2_incremental" in existing_report:
+            report["phase2_incremental"] = existing_report["phase2_incremental"]
+        else:
+            report["phase2_incremental"] = await run_phase2_incremental(api_settings, p1)
+            out_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        p3_new = await run_phase3_ablation(api_settings, id_to_key, only_modes=only_modes)
+        if only_modes and "phase3_ablation" in existing_report:
+            merged_summary = dict(existing_report["phase3_ablation"]["summary"])
+            merged_runs = dict(existing_report["phase3_ablation"]["runs"])
+            merged_summary.update(p3_new["summary"])
+            merged_runs.update(p3_new["runs"])
+            report["phase3_ablation"] = {"summary": merged_summary, "runs": merged_runs}
+        else:
+            report["phase3_ablation"] = p3_new
         out_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-        report["phase3_ablation"] = await run_phase3_ablation(api_settings, id_to_key)
-        out_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-
-        report["phase4_prompt_cache"] = await run_phase4_prompt_cache(api_settings)
+        if args.skip_inc_cache and "phase4_prompt_cache" in existing_report:
+            report["phase4_prompt_cache"] = existing_report["phase4_prompt_cache"]
+        else:
+            report["phase4_prompt_cache"] = await run_phase4_prompt_cache(api_settings)
 
     report["meta"]["total_wall_seconds"] = round(time.perf_counter() - t_all, 1)
     out_file.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
+import re
 import sqlite3
 import threading
 import time
@@ -29,16 +31,16 @@ STATIC_BASE_SYSTEM_PROMPT = """你是个人知识库软件「朝花夕拾」的�
 4. 若检索结果仅覆盖部分内容或未命中，可诚实说明并结合通用知识补充完善，方便用户后续「拾取成笔记」沉淀。
 5. 善用标准 Markdown 排版（分层标题、列表、表格、标明语言的代码块），涉及数学公式时使用标准 LaTeX 语法（行内 `$...$`，独立公式块 `$$...$$`），保持表达精炼、重点突出。"""
 
-QUERY_REWRITE_PROMPT = """你是检索查询分析助手。请结合【最近对话脉络】与【已有标签词表】，完成两件事：
+QUERY_REWRITE_PROMPT = """你是检索查询分析助手。请结合【最近对话脉络】与【已有标签词表】，一次性完成三件事：
 1. 将用户的【最新追问】改写为一句独立、完整、无代词歧义的检索查询词（`search_query`）；如果本身意思已完整则保持原意。
 2. 从【已有标签词表】中挑选出 0~4 个与该问题最相关的标签（`matched_tags`），用于辅助 RAG 与知识图谱联合检索（可做语义联想匹配；若无相关标签则返回空数组 `[]`）。
-规则：仅输出严格合法的 JSON 对象，格式为 `{"search_query": "...", "matched_tags": ["标签1"]}`，不要包含解释文字或 Markdown 围栏。"""
+3. 判断问题检索意图（`intent`）：`local`（单点具体事实/参数查询）、`multi_hop`（跨 2~3 个概念的因果/机制关联推理）、`global`（通览全库、跨领域总结或体系梳理）。
+规则：仅输出严格合法的 JSON 对象，格式为 `{"search_query": "...", "matched_tags": ["标签1"], "intent": "local"}`，不要包含解释文字或 Markdown 围栏。"""
 
-QUERY_TAG_EXTRACT_PROMPT = """你是个人知识库检索标签提取助手。请根据用户的提问，从下方【已有标签词表】中自动挑选出 0~4 个最相关的主题标签，用于增强 RAG 原文与知识图谱检索。
-规则：
-- 只允许从【已有标签词表】中挑选语义直接相关或高度关联的标签（可跨同义表达关联，如问“怎么省 API 费”可关联“缓存优化”）；
-- 严禁编造词表之外的标签，若无合适标签请返回空数组 `[]`；
-- 仅输出严格合法的 JSON 对象：`{"matched_tags": ["标签1", "标签2"]}`，不要输出任何额外解释。"""
+QUERY_TAG_EXTRACT_PROMPT = """你是个人知识库检索查询分析助手。请根据用户的提问与下方【已有标签词表】，一次性完成两件事：
+1. 从【已有标签词表】中自动挑选出 0~4 个最相关的主题标签（`matched_tags`），用于增强 RAG 原文与知识图谱检索（可跨同义表达语义联想，但严禁编造词表之外的标签，无合适标签返回 `[]`）。
+2. 判断问题检索意图（`intent`）：`local`（单点具体事实/参数）、`multi_hop`（跨多篇笔记的因果关联或对比）、`global`（通览全部笔记、跨领域总结或全盘演进梳理）。
+规则：仅输出严格合法的 JSON 对象：`{"matched_tags": ["标签1"], "intent": "local"}`，不要输出任何额外解释。"""
 
 SUMMARY_SYSTEM_PROMPT = """你是对话记忆压缩助手。请将【原有早期摘要】与【待归档历史对话】合并压缩为一段 180~350 字的紧凑中文背景摘要。
 要求：保留用户探讨的核心主题、关键结论、提到的笔记/概念名称与未竟问题，去除寒暄与冗余细节，直接输出摘要正文。"""
@@ -64,6 +66,9 @@ class ChatPrepareState(TypedDict, total=False):
     search_query: str
     rewritten: bool
     matched_tags: list[str]
+    query_intent: str
+    precomputed_query_vec: list[float] | None
+    precompute_warning: str
     notebook_ids: list[int] | None
     enable_kg: bool
     enable_rag: bool
@@ -189,6 +194,26 @@ class ChatAgentService:
                 hits.append(tag)
         return hits[:4]
 
+    @staticmethod
+    def _detect_intent_heuristic(query_text: str) -> str:
+        q = (query_text or "").strip()
+        if re.search(r"通览|全部笔记|所有笔记|综合.*笔记|总结.*所有|跨越.*两类|跨领域|一共设计了|如何演进|全面梳理|体系总结", q):
+            return "global"
+        if re.search(r"分别对应|如何协同|为什么.*导致|如何结合|有什么关系|怎么配合|对比|如何同时保证|既要.*又要", q):
+            return "multi_hop"
+        return "local"
+
+    @staticmethod
+    def _normalize_intent(raw_intent: Any, query_text: str) -> str:
+        cand = str(raw_intent or "").strip().lower()
+        heur = ChatAgentService._detect_intent_heuristic(query_text)
+        if cand in ("global", "multi_hop", "local"):
+            # 若启发式明确命中全局归纳词（如“通览全部笔记”），优先确保按全局扩窗处理
+            if heur == "global":
+                return "global"
+            return cand
+        return heur
+
     async def _node_rewrite_query(self, state: ChatPrepareState) -> dict[str, Any]:
         raw_query = state["raw_query"].strip()
         history = state.get("clean_history") or []
@@ -203,16 +228,31 @@ class ChatAgentService:
             if (enable_kg or enable_rag)
             else []
         )
+        has_sf_key = bool(settings.get("siliconflow_api_key", "").strip())
+        need_vec = has_sf_key and (
+            (enable_rag and self.vector_store.counts()["chunk_vectors"] > 0)
+            or (enable_kg and self.vector_store.counts()["entity_vectors"] > 0)
+        )
 
         if not needs_rewrite and not available_tags:
-            return {"search_query": raw_query, "rewritten": False, "matched_tags": []}
+            return {
+                "search_query": raw_query,
+                "rewritten": False,
+                "matched_tags": [],
+                "query_intent": self._detect_intent_heuristic(raw_query),
+                "precomputed_query_vec": None,
+                "precompute_warning": "",
+            }
 
         model_name = settings.get("organize_model") or settings.get("deepseek_model", "deepseek-chat")
         search_query = raw_query
         rewritten = False
         matched_tags: list[str] = []
+        raw_intent: Any = None
+        precomputed_vec: list[float] | None = None
+        precompute_warn = ""
 
-        # 情况 A：需要多轮追问改写（合并在单次极速 JSON 调用里同时提取相关标签）
+        # 情况 A：需要多轮追问改写（合并在单次极速 JSON 调用里同时产出 search_query + matched_tags + intent）
         if needs_rewrite:
             recent = history[-4:]
             recent_text = "\n".join(f"{'用户' if m['role'] == 'user' else '助手'}：{m['content'][:220]}" for m in recent)
@@ -234,7 +274,7 @@ class ChatAgentService:
                     model_override=model_name,
                     temperature=0.0,
                     json_mode=True,
-                    max_tokens=180,
+                    max_tokens=190,
                 )
                 try:
                     parsed = parse_json_object(raw_resp)
@@ -243,36 +283,55 @@ class ChatAgentService:
                         search_query = cand_q
                         rewritten = cand_q != raw_query
                     matched_tags = self._normalize_matched_tags(parsed.get("matched_tags"), available_tags)
+                    raw_intent = parsed.get("intent")
                 except Exception:
-                    # 兼容非 JSON 纯文本兜底
                     cleaned = strip_think_tags(raw_resp).splitlines()[0].strip().strip('"').strip("'")
                     if cleaned and len(cleaned) <= 220:
                         search_query = cleaned
                         rewritten = cleaned != raw_query
             except Exception:
                 pass
-        # 情况 B：无需改写，但存在已有标签且开启了 KG/RAG -> 极速单步提取多标签增强检索
+        # 情况 B：无需改写（首轮或关闭改写）-> 并行执行「LLM 多标签+意图分析」与「原始问题向量化」，砍掉一次串行网络往返！
         elif available_tags:
             vocab_line = "、".join(available_tags)
-            try:
-                raw_resp, _ = await self.llm_client.chat_complete(
-                    [
-                        {"role": "system", "content": QUERY_TAG_EXTRACT_PROMPT},
-                        {
-                            "role": "user",
-                            "content": f"【已有标签词表】\n{vocab_line}\n\n【用户提问】\n{raw_query}",
-                        },
-                    ],
-                    settings,
-                    model_override=model_name,
-                    temperature=0.0,
-                    json_mode=True,
-                    max_tokens=110,
-                )
-                parsed = parse_json_object(raw_resp)
-                matched_tags = self._normalize_matched_tags(parsed.get("matched_tags"), available_tags)
-            except Exception:
-                pass
+
+            async def _task_analyze_tags() -> tuple[list[str], Any]:
+                try:
+                    raw_resp, _ = await self.llm_client.chat_complete(
+                        [
+                            {"role": "system", "content": QUERY_TAG_EXTRACT_PROMPT},
+                            {
+                                "role": "user",
+                                "content": f"【已有标签词表】\n{vocab_line}\n\n【用户提问】\n{raw_query}",
+                            },
+                        ],
+                        settings,
+                        model_override=model_name,
+                        temperature=0.0,
+                        json_mode=True,
+                        max_tokens=120,
+                    )
+                    parsed = parse_json_object(raw_resp)
+                    return self._normalize_matched_tags(parsed.get("matched_tags"), available_tags), parsed.get("intent")
+                except Exception:
+                    return [], None
+
+            async def _task_embed_raw() -> tuple[list[float] | None, str]:
+                if not need_vec:
+                    return None, ""
+                try:
+                    q_vecs = await self.llm_client.embed_texts([raw_query], settings)
+                    if q_vecs:
+                        _, arr = vec_to_normalized_blob(q_vecs[0])
+                        return arr.tolist(), ""
+                except Exception as exc:
+                    return None, f"向量检索降级：{exc}"
+                return None, ""
+
+            (matched_tags, raw_intent), (precomputed_vec, precompute_warn) = await asyncio.gather(
+                _task_analyze_tags(),
+                _task_embed_raw(),
+            )
 
         # 若 LLM 未命中但问题字面直接提到了已有标签，做零延迟兜底补全
         if available_tags:
@@ -280,27 +339,52 @@ class ChatAgentService:
                 if lt not in matched_tags and len(matched_tags) < 4:
                     matched_tags.append(lt)
 
-        return {"search_query": search_query, "rewritten": rewritten, "matched_tags": matched_tags}
+        query_intent = self._normalize_intent(raw_intent, search_query)
+        return {
+            "search_query": search_query,
+            "rewritten": rewritten,
+            "matched_tags": matched_tags,
+            "query_intent": query_intent,
+            "precomputed_query_vec": precomputed_vec,
+            "precompute_warning": precompute_warn,
+        }
 
     async def _node_hybrid_retrieve(self, state: ChatPrepareState) -> dict[str, Any]:
         t0 = time.perf_counter()
         search_query = state.get("search_query") or state["raw_query"]
         matched_tags = list(state.get("matched_tags") or [])
+        query_intent = str(state.get("query_intent") or self._detect_intent_heuristic(search_query))
         notebook_ids = state.get("notebook_ids")
         enable_kg = bool(state.get("enable_kg", True))
         enable_rag = bool(state.get("enable_rag", True))
         settings = state["settings"]
 
+        # 意图感知动态检索预算：单点精准保持紧凑，多跳与全局汇总自动扩窗，兼顾精度与跨文档覆盖率
         kg_hops = parse_int(settings.get("kg_hops"), 2, 1, 3)
-        kg_max_edges = parse_int(settings.get("kg_max_edges"), 18, 4, 40)
-        top_k = parse_int(settings.get("top_k"), 5, 1, 15)
-        threshold = parse_float(settings.get("score_threshold"), 0.22, 0.0, 0.95)
+        base_kg_edges = parse_int(settings.get("kg_max_edges"), 18, 4, 40)
+        base_top_k = parse_int(settings.get("top_k"), 5, 1, 15)
+        base_threshold = parse_float(settings.get("score_threshold"), 0.22, 0.0, 0.95)
+
+        if query_intent == "global":
+            top_k = min(12, base_top_k + 4)
+            kg_max_edges = min(36, base_kg_edges + 10)
+            threshold = max(0.14, round(base_threshold - 0.06, 3))
+        elif query_intent == "multi_hop":
+            top_k = min(10, base_top_k + 2)
+            kg_max_edges = min(30, base_kg_edges + 6)
+            threshold = max(0.16, round(base_threshold - 0.04, 3))
+        else:
+            top_k = base_top_k
+            kg_max_edges = base_kg_edges
+            threshold = base_threshold
 
         empty_kg = {"seed_nodes": [], "nodes": [], "edges": [], "expansion_terms": [], "formatted_context": ""}
         meta: dict[str, Any] = {
             "search_query": search_query,
             "rewritten": bool(state.get("rewritten", False)),
             "matched_tags": matched_tags,
+            "query_intent": query_intent,
+            "effective_top_k": top_k,
             "kg_enabled": enable_kg,
             "rag_enabled": enable_rag,
             "kg_node_hits": 0,
@@ -313,17 +397,24 @@ class ChatAgentService:
         if not enable_kg and not enable_rag:
             return {"kg_context": empty_kg, "rag_refs": [], "retrieval_meta": meta}
 
-        # 0. 将 LLM 提取的相关标签映射为候选笔记 ID，供知识图谱与 RAG 双路联动增强
-        tag_note_ids = self.db.get_note_ids_by_tags(matched_tags, notebook_ids=notebook_ids) if matched_tags else set()
+        # 0. 将 LLM 提取的相关标签映射为“笔记 -> 命中标签数”字典，供 KG 与 RAG 精准分级加权
+        tag_hit_counts = self.db.get_note_tag_hit_counts(matched_tags, notebook_ids=notebook_ids) if matched_tags else {}
+        tag_note_ids = set(tag_hit_counts.keys())
 
-        # 1. 对查询词做一次向量化（可供 KG 实体语义匹配 + RAG 切片粗排复用）
+        # 1. 优先复用并行预计算好的查询向量（0 额外延迟）；仅在改写后或未预计算时调用向量化
         query_vec: np.ndarray | None = None
         has_sf_key = bool(settings.get("siliconflow_api_key", "").strip())
         need_vec = has_sf_key and (
             (enable_rag and self.vector_store.counts()["chunk_vectors"] > 0)
             or (enable_kg and self.vector_store.counts()["entity_vectors"] > 0)
         )
-        if need_vec:
+        pre_vec = state.get("precomputed_query_vec")
+        pre_warn = state.get("precompute_warning") or ""
+        if pre_vec is not None and not state.get("rewritten"):
+            query_vec = np.asarray(pre_vec, dtype=np.float32)
+        elif pre_warn:
+            meta["warnings"].append(pre_warn)
+        elif need_vec:
             try:
                 q_vecs = await self.llm_client.embed_texts([search_query], settings)
                 if q_vecs:
@@ -335,6 +426,7 @@ class ChatAgentService:
 
         # 2. 路 1：知识图谱 1~2 跳子图检索（融合标签命中笔记的实体加权）
         kg_result = empty_kg
+        kg_note_priority: dict[int, int] = {}
         if enable_kg and self.graph_store.G.number_of_nodes() > 0:
             kg_result = self.graph_store.query_subgraph(
                 query=search_query,
@@ -347,71 +439,124 @@ class ChatAgentService:
             )
             meta["kg_node_hits"] = len(kg_result.get("nodes") or [])
             meta["kg_edge_hits"] = len(kg_result.get("edges") or [])
+            for rank_i, edge in enumerate(kg_result.get("edges") or []):
+                nid = int(edge.get("source_note_id") or 0)
+                if nid and nid not in kg_note_priority:
+                    kg_note_priority[nid] = rank_i + 1
 
-        # 3. 路 2：图谱 + 多标签增强 RAG 检索（bge-m3 粗排 + 标签笔记候选并入 + Rerank 精排）
+        # 3. 路 2：向量 + 图谱直连出处 + 多标签三路候选融合 -> 单次 Rerank 精排（免去二次云端 Embedding 延迟！）
         rag_refs: list[dict[str, Any]] = []
+        kg_note_ids = set(kg_note_priority.keys())
         if enable_rag and (
             (query_vec is not None and self.vector_store.counts()["chunk_vectors"] > 0)
             or bool(tag_note_ids)
+            or bool(kg_note_ids)
         ):
             candidates: list[dict[str, Any]] = []
             sim_map: dict[int, float] = {}
+            vec_rank_map: dict[int, int] = {}
             seen_cids: set[int] = set()
 
+            # 3a. 内存连续矩阵毫秒级向量粗排（Top-20）
             if query_vec is not None and self.vector_store.counts()["chunk_vectors"] > 0:
-                rag_vec = query_vec
-                # 融合图谱扩展词与多标签扩展词，拓宽向量召回视野
-                exp_tokens = [
-                    t
-                    for t in list(kg_result.get("expansion_terms") or []) + matched_tags
-                    if t.lower() not in search_query.lower()
-                ][:5]
-                if exp_tokens:
-                    try:
-                        exp_vecs = await self.llm_client.embed_texts([f"{search_query} {' '.join(exp_tokens)}"], settings)
-                        if exp_vecs:
-                            _, ev = vec_to_normalized_blob(exp_vecs[0])
-                            blended = 0.72 * query_vec + 0.28 * ev
-                            bn = float(np.linalg.norm(blended))
-                            rag_vec = (blended / bn) if bn > 1e-12 else query_vec
-                    except Exception:
-                        rag_vec = query_vec
-
-                coarse = self.vector_store.search_chunks(rag_vec, notebook_ids=notebook_ids, top_k=20)
+                coarse_k = 24 if query_intent == "global" else 20
+                coarse = self.vector_store.search_chunks(query_vec, notebook_ids=notebook_ids, top_k=coarse_k)
                 if coarse:
                     cid_order = [cid for cid, _ in coarse]
-                    sim_map = {cid: score for cid, score in coarse}
+                    for rnk, (cid, score) in enumerate(coarse, start=1):
+                        sim_map[cid] = score
+                        vec_rank_map[cid] = rnk
                     chunk_rows = {int(c["id"]): c for c in self.db.get_chunks_by_ids(cid_order)}
                     for cid in cid_order:
                         if cid in chunk_rows:
                             candidates.append(chunk_rows[cid])
                             seen_cids.add(cid)
 
-            # 并入标签命中笔记的切片，确保语义跨度较大但标签精准的笔记进入精排池
+            # 3b. 直接并入 KG 子图桥接命中的笔记切片（0 额外 Embedding API 延迟，直击多跳断链）
+            if kg_note_ids:
+                kg_chunks = self.db.get_chunks_by_note_ids(kg_note_ids, limit=18, notebook_ids=notebook_ids)
+                if query_vec is not None and kg_chunks:
+                    extra_sims = self.vector_store.score_chunk_ids(query_vec, [int(c["id"]) for c in kg_chunks])
+                    sim_map.update(extra_sims)
+                kg_chunks.sort(
+                    key=lambda c: (
+                        kg_note_priority.get(int(c["note_id"]), 99),
+                        -sim_map.get(int(c["id"]), 0.0),
+                    )
+                )
+                added_kg = 0
+                for kc in kg_chunks:
+                    cid = int(kc["id"])
+                    if cid not in seen_cids:
+                        candidates.append(kc)
+                        seen_cids.add(cid)
+                        sim_map.setdefault(cid, max(threshold, 0.28))
+                        added_kg += 1
+                        if added_kg >= 8:
+                            break
+
+            # 3c. 按“标签命中数 × 本地余弦相似度”优选并入多标签候选切片（避免高频宽标签按 note_id 倒序挤占）
             if tag_note_ids:
-                for tc in self.db.get_chunks_by_note_ids(tag_note_ids, limit=8):
+                tag_chunks = self.db.get_chunks_by_note_ids(tag_note_ids, limit=28, notebook_ids=notebook_ids)
+                if query_vec is not None and tag_chunks:
+                    extra_sims = self.vector_store.score_chunk_ids(query_vec, [int(c["id"]) for c in tag_chunks])
+                    sim_map.update(extra_sims)
+                tag_chunks.sort(
+                    key=lambda c: (
+                        -tag_hit_counts.get(int(c["note_id"]), 0),
+                        -sim_map.get(int(c["id"]), 0.0),
+                    )
+                )
+                added_tag = 0
+                for tc in tag_chunks:
                     cid = int(tc["id"])
                     if cid not in seen_cids:
                         candidates.append(tc)
                         seen_cids.add(cid)
-                        sim_map.setdefault(cid, max(threshold, 0.32))
+                        sim_map.setdefault(cid, max(threshold, 0.30))
+                        added_tag += 1
+                        if added_tag >= 10:
+                            break
 
             if candidates:
+                # 限制精排候选上限在 28 条以内，保证 Rerank 低延迟
+                candidates = candidates[:28]
                 docs = [f"{c['title']}\n{c['content']}".strip() for c in candidates]
                 if has_sf_key:
                     try:
-                        reranked = await self.llm_client.rerank_documents(search_query, docs, settings, top_n=min(len(candidates), top_k + 3))
+                        reranked = await self.llm_client.rerank_documents(
+                            search_query,
+                            docs,
+                            settings,
+                            top_n=min(len(candidates), top_k + 6),
+                        )
                         scored_items: list[dict[str, Any]] = []
-                        for idx, rscore in reranked:
+                        for rerank_pos, (idx, rscore) in enumerate(reranked, start=1):
                             if 0 <= idx < len(candidates):
                                 cand = candidates[idx]
-                                is_tag_hit = int(cand["note_id"]) in tag_note_ids
-                                eff_score = min(0.9999, float(rscore) + (0.06 if is_tag_hit else 0.0))
+                                nid = int(cand["note_id"])
+                                cid = int(cand["id"])
+                                tag_hits = tag_hit_counts.get(nid, 0)
+                                is_tag_hit = tag_hits > 0
+                                is_kg_hit = nid in kg_note_ids
+                                # 多信号平衡融合：仅当 Rerank 分数 >= 0.08 时叠加 KG/Tag/RRF 加成，严守库外问题零误召回红线
+                                bonus = 0.0
+                                if float(rscore) >= 0.08:
+                                    if is_kg_hit:
+                                        bonus += 0.045
+                                    if is_tag_hit:
+                                        bonus += 0.03 * min(2, tag_hits)
+                                    # 轻量 RRF 排名一致信号（同时在向量前排与 Rerank 前排）
+                                    vr = vec_rank_map.get(cid)
+                                    if vr is not None and vr <= 6:
+                                        bonus += 0.02 / (1.0 + 0.25 * (vr - 1))
+                                eff_score = min(0.9999, float(rscore) + bonus)
                                 if eff_score >= threshold:
                                     item = dict(cand)
                                     item["score"] = round(eff_score, 4)
-                                    item["coarse_score"] = round(float(sim_map.get(item["id"], 0.0)), 4)
+                                    item["coarse_score"] = round(float(sim_map.get(cid, 0.0)), 4)
                                     item["tag_matched"] = is_tag_hit
+                                    item["kg_matched"] = is_kg_hit
                                     scored_items.append(item)
                         scored_items.sort(key=lambda x: -x["score"])
                         rag_refs = scored_items[:top_k]
@@ -419,12 +564,20 @@ class ChatAgentService:
                         meta["warnings"].append(f"Rerank 重排降级为余弦分数：{exc}")
                         scored_fb: list[dict[str, Any]] = []
                         for c in candidates:
-                            is_tag_hit = int(c["note_id"]) in tag_note_ids
-                            cs = min(0.9999, sim_map.get(c["id"], 0.0) + (0.08 if is_tag_hit else 0.0))
+                            nid = int(c["note_id"])
+                            tag_hits = tag_hit_counts.get(nid, 0)
+                            is_tag_hit = tag_hits > 0
+                            is_kg_hit = nid in kg_note_ids
+                            base_cs = sim_map.get(c["id"], 0.0)
+                            cs = min(
+                                0.9999,
+                                base_cs + (0.05 * min(2, tag_hits) if is_tag_hit else 0.0) + (0.04 if is_kg_hit else 0.0),
+                            )
                             if cs >= threshold:
                                 item = dict(c)
                                 item["score"] = round(float(cs), 4)
                                 item["tag_matched"] = is_tag_hit
+                                item["kg_matched"] = is_kg_hit
                                 scored_fb.append(item)
                         scored_fb.sort(key=lambda x: -x["score"])
                         rag_refs = scored_fb[:top_k]
@@ -433,6 +586,7 @@ class ChatAgentService:
                         item = dict(c)
                         item["score"] = round(float(sim_map.get(c["id"], 0.35)), 4)
                         item["tag_matched"] = int(c["note_id"]) in tag_note_ids
+                        item["kg_matched"] = int(c["note_id"]) in kg_note_ids
                         rag_refs.append(item)
             meta["rag_hits"] = len(rag_refs)
 
@@ -485,6 +639,7 @@ class ChatAgentService:
             )
 
         extra_kg_sources: list[dict[str, Any]] = []
+        extra_kg_limit = 6 if state.get("query_intent") in ("global", "multi_hop") else 4
         for edge in kg_context.get("edges") or []:
             nid = int(edge.get("source_note_id") or 0)
             if not nid or nid in represented_note_ids:
@@ -506,7 +661,7 @@ class ChatAgentService:
             }
             sources.append(item)
             extra_kg_sources.append(item)
-            if len(extra_kg_sources) >= 4:
+            if len(extra_kg_sources) >= extra_kg_limit:
                 break
 
         # 5. 尾部动态注入（局部图谱子图 + 编号来源原文 + 用户当前提问）
@@ -698,6 +853,7 @@ class ChatAgentService:
 
         # 注意：在 prepare_turn 之前先不把当前 user 消息写进 chat_messages，避免历史补载重复
         yield ("status", {"stage": "retrieving", "session_id": session_id})
+        t_prep0 = time.perf_counter()
         prep = await self.prepare_turn(
             session_id=session_id,
             query=clean_q,
@@ -706,12 +862,14 @@ class ChatAgentService:
             enable_rag=enable_rag,
             enable_query_rewrite=enable_query_rewrite,
         )
+        total_prepare_ms = int((time.perf_counter() - t_prep0) * 1000)
 
         user_msg_id = self.db.add_message(session_id, "user", clean_q)
         kg_ctx = prep.get("kg_context") or {}
         rag_refs = prep.get("rag_refs") or []
         sources = prep.get("sources") or []
         retrieval_meta = dict(prep.get("retrieval_meta") or {})
+        retrieval_meta["prepare_total_ms"] = total_prepare_ms
         retrieval_meta["static_prefix_hash"] = prep.get("static_prefix_hash", "")
         retrieval_meta["has_rolling_summary"] = bool(prep.get("rolling_summary"))
         retrieval_meta["history_turns_used"] = len(prep.get("clean_history") or []) // 2

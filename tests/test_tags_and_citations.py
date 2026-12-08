@@ -135,3 +135,64 @@ def test_tags_api_and_llm_multi_tag_retrieval_sources(tmp_path: Path):
         assert mock.tag_extract_calls >= 1
     finally:
         chat.close()
+
+
+def test_vector_matrix_cache_and_parallel_intent_optimization(tmp_path: Path):
+    import numpy as np
+
+    # 1. 验证 VectorStore 懒失效连续矩阵缓存在 upsert / remove / notebook 过滤下结果严格正确
+    vs = VectorStore()
+    v1 = np.asarray([1.0, 0.0, 0.0, 0.0], dtype=np.float32)
+    v2 = np.asarray([0.0, 1.0, 0.0, 0.0], dtype=np.float32)
+    v3 = np.asarray([0.8, 0.6, 0.0, 0.0], dtype=np.float32)
+    vs.upsert_chunks([(1, 10, v1), (2, 20, v2), (3, 10, v3)])
+
+    top_all = vs.search_chunks(v1, top_k=2)
+    assert [cid for cid, _ in top_all] == [1, 3]
+    top_nb20 = vs.search_chunks(v1, notebook_ids=[20], top_k=5)
+    assert [cid for cid, _ in top_nb20] == [2]
+
+    # 删除 chunk 1 后缓存自动失效重建
+    vs.remove_chunks([1])
+    top_after_del = vs.search_chunks(v1, top_k=2)
+    assert [cid for cid, _ in top_after_del] == [3, 2]
+    assert vs.score_chunk_ids(v1, [3, 2])[3] > 0.79
+
+    # 2. 验证全局意图动态扩窗 + 并行预计算向量仅触发 1 次云端 embed（消除二次云端 Embedding 往返）
+    db = Database(tmp_path / "opt_data")
+    db.save_settings({"deepseek_api_key": "mock-ds", "siliconflow_api_key": "mock-sf", "top_k": "5"})
+    db.create_note(
+        title="前缀缓存设计",
+        content="通过三明治结构和固定种子全局地图保住 Prompt Caching 前缀缓存。",
+        tags=["缓存优化"],
+    )
+    vs2 = VectorStore()
+    gs2 = GraphStore(db, vs2)
+    mock = MockLLMClient()
+    org = OrganizeAgentService(db, vs2, gs2, mock)
+    asyncio.run(_drain(org.run_organize_stream()))
+
+    chat = ChatAgentService(db, vs2, gs2, mock)
+    try:
+        embeds_before = mock.embed_calls
+        prep = asyncio.run(
+            chat.prepare_turn(
+                session_id=db.create_session("opt")["id"],
+                query="通览我全部笔记，总结一下缓存优化方案",
+                notebook_ids=None,
+                enable_kg=True,
+                enable_rag=True,
+                enable_query_rewrite=True,
+            )
+        )
+        assert mock.embed_calls - embeds_before == 1  # 并行预计算且免除二次 Embedding 调用
+        assert prep["retrieval_meta"]["query_intent"] == "global"
+        assert prep["retrieval_meta"]["effective_top_k"] == 9  # base_top_k(5) + 4 动态扩窗
+    finally:
+        chat.close()
+
+
+async def _drain(aiter):
+    async for _ in aiter:
+        pass
+

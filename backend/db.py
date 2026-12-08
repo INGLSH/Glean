@@ -645,15 +645,15 @@ class Database:
         items.sort(key=lambda x: (-x["count"], x["name"]))
         return items
 
-    def get_note_ids_by_tags(
+    def get_note_tag_hit_counts(
         self,
         tags: list[str],
         notebook_ids: list[int] | None = None,
-    ) -> set[int]:
-        """按标签名列表匹配所属笔记 ID（忽略“默认”，支持大小写无关精确匹配与子串兜底）。"""
+    ) -> dict[int, int]:
+        """按标签名列表统计每篇笔记命中的标签个数（用于多标签精准度分级，避免单标签噪声挤占）。"""
         targets = [str(t).strip().lstrip("#").lower() for t in tags if str(t).strip() and str(t).strip().lstrip("#") != "默认"]
         if not targets:
-            return set()
+            return {}
         sql = "SELECT id, notebook_id, tags_json FROM notes"
         params: list[Any] = []
         if notebook_ids:
@@ -666,17 +666,32 @@ class Database:
                 rows = conn.execute(sql, params).fetchall()
             finally:
                 conn.close()
-        exact_hits: set[int] = set()
-        fuzzy_hits: set[int] = set()
+        exact_counts: dict[int, int] = {}
+        fuzzy_counts: dict[int, int] = {}
         target_set = set(targets)
         for r in rows:
             nid = int(r["id"])
             note_tags = [str(x).strip().lstrip("#").lower() for x in json.loads(r["tags_json"] or "[]") if str(x).strip()]
-            if any(nt in target_set for nt in note_tags):
-                exact_hits.add(nid)
-            elif any(len(tg) >= 2 and any(tg in nt or nt in tg for nt in note_tags if len(nt) >= 2) for tg in targets):
-                fuzzy_hits.add(nid)
-        return exact_hits or fuzzy_hits
+            ex = sum(1 for nt in note_tags if nt in target_set)
+            if ex > 0:
+                exact_counts[nid] = ex
+            else:
+                fz = sum(
+                    1
+                    for tg in targets
+                    if len(tg) >= 2 and any(tg in nt or nt in tg for nt in note_tags if len(nt) >= 2)
+                )
+                if fz > 0:
+                    fuzzy_counts[nid] = fz
+        return exact_counts or fuzzy_counts
+
+    def get_note_ids_by_tags(
+        self,
+        tags: list[str],
+        notebook_ids: list[int] | None = None,
+    ) -> set[int]:
+        """按标签名列表匹配所属笔记 ID（忽略“默认”，支持大小写无关精确匹配与子串兜底）。"""
+        return set(self.get_note_tag_hit_counts(tags, notebook_ids=notebook_ids).keys())
 
     # ---------------- 切片与向量 ----------------
     def delete_note_chunks(self, note_id: int) -> list[int]:
@@ -763,27 +778,35 @@ class Database:
             out.append(d)
         return out
 
-    def get_chunks_by_note_ids(self, note_ids: set[int] | list[int], limit: int = 10) -> list[dict[str, Any]]:
+    def get_chunks_by_note_ids(
+        self,
+        note_ids: set[int] | list[int],
+        limit: int = 24,
+        notebook_ids: list[int] | None = None,
+    ) -> list[dict[str, Any]]:
         ids = sorted({int(x) for x in note_ids})
         if not ids:
             return []
         ph = ",".join("?" for _ in ids)
+        sql = f"""
+            SELECT c.id, c.note_id, c.notebook_id, c.chunk_index, c.title, c.content,
+                   n.title AS note_title, n.tags_json AS note_tags_json, b.name AS notebook_name
+            FROM kb_chunks c
+            JOIN notes n ON n.id = c.note_id
+            JOIN notebooks b ON b.id = c.notebook_id
+            WHERE c.note_id IN ({ph})
+        """
+        params: list[Any] = list(ids)
+        if notebook_ids:
+            nb_ph = ",".join("?" for _ in notebook_ids)
+            sql += f" AND c.notebook_id IN ({nb_ph})"
+            params.extend(notebook_ids)
+        sql += " ORDER BY c.note_id DESC, c.chunk_index ASC LIMIT ?"
+        params.append(limit)
         with self._lock:
             conn = self.connect()
             try:
-                rows = conn.execute(
-                    f"""
-                    SELECT c.id, c.note_id, c.notebook_id, c.chunk_index, c.title, c.content,
-                           n.title AS note_title, n.tags_json AS note_tags_json, b.name AS notebook_name
-                    FROM kb_chunks c
-                    JOIN notes n ON n.id = c.note_id
-                    JOIN notebooks b ON b.id = c.notebook_id
-                    WHERE c.note_id IN ({ph})
-                    ORDER BY c.note_id DESC, c.chunk_index ASC
-                    LIMIT ?
-                    """,
-                    [*ids, limit],
-                ).fetchall()
+                rows = conn.execute(sql, params).fetchall()
             finally:
                 conn.close()
         out = []

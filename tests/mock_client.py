@@ -98,28 +98,29 @@ class MockLLMClient(CloudLLMClient):
         sys_text = messages[0].get("content", "")
         user_text = messages[-1].get("content", "")
 
-        # 1. 追问改写 + 多标签提取（合并 JSON 模式）
-        if "检索查询分析助手" in sys_text or "改写为一句独立" in sys_text:
+        # 1. 追问改写 + 多标签提取 + 意图识别（合并 JSON 模式）
+        if ("检索查询分析助手" in sys_text and "【最近对话脉络】" in user_text) or "改写为一句独立" in sys_text:
             self.rewrite_calls += 1
             self.tag_extract_calls += 1
             m = re.search(r"【最新追问】\n([\s\S]+)$", user_text)
             q = m.group(1).strip() if m else user_text.strip()
             rewritten_q = f"LangGraph 与 Prompt Caching 前缀缓存的关系（基于：{q}）" if ("它" in q or "这个" in q or "刚才" in q) else q
             matched_tags = self._mock_pick_tags(user_text, rewritten_q)
-            return json.dumps({"search_query": rewritten_q, "matched_tags": matched_tags}, ensure_ascii=False), {
+            return json.dumps({"search_query": rewritten_q, "matched_tags": matched_tags, "intent": "multi_hop"}, ensure_ascii=False), {
                 "prompt_tokens": 55,
                 "completion_tokens": 24,
                 "prompt_cache_hit_tokens": 0,
                 "prompt_cache_miss_tokens": 55,
             }
 
-        # 1.5 独立多标签检索提取（无须改写时极速执行）
-        if "检索标签提取助手" in sys_text:
+        # 1.5 独立多标签 + 意图提取（无须改写时与向量化并行执行）
+        if "检索标签提取助手" in sys_text or ("检索查询分析助手" in sys_text and "【用户提问】" in user_text):
             self.tag_extract_calls += 1
             m = re.search(r"【用户提问】\n([\s\S]+)$", user_text)
             q = m.group(1).strip() if m else user_text.strip()
             matched_tags = self._mock_pick_tags(user_text, q)
-            return json.dumps({"matched_tags": matched_tags}, ensure_ascii=False), {
+            intent = "global" if ("通览" in q or "全部笔记" in q) else "local"
+            return json.dumps({"matched_tags": matched_tags, "intent": intent}, ensure_ascii=False), {
                 "prompt_tokens": 42,
                 "completion_tokens": 14,
                 "prompt_cache_hit_tokens": 0,

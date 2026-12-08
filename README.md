@@ -1,6 +1,6 @@
-# 朝花夕拾（Zhaohua Xishi）
+# Glean（夕拾）
 
-> **本地优先的轻量级 Hybrid GraphRAG + LangGraph 增量个人知识库与智能问答 Agent**
+> **本地优先的轻量级 Hybrid GraphRAG + LangGraph 增量个人知识库与智能问答 Agent**（中文原名：朝花夕拾）
 
 无需部署 Milvus、Neo4j 或 Docker，基于 **FastAPI + LangGraph + SQLite (WAL) + NumPy + NetworkX** 构建单机零运维架构，结合 `BAAI/bge-m3` 向量检索、`BAAI/bge-reranker-v2-m3` 重排精排与任意 OpenAI 兼容大模型（已完整实测 **DeepSeek-Chat** 与智谱 **GLM-5.3-Flash**），让零散笔记持续演化为可多跳推理的知识图谱。
 
@@ -69,12 +69,12 @@ flowchart TD
 ## 快速开始
 
 ### 方式一：直接下载桌面端（Windows）
-前往本仓库 **Releases** 页面下载最新压缩包，解压后双击 `朝花夕拾.exe` 即可启动，在左下角「设置」中填入大模型 API Key（DeepSeek 或智谱 GLM）与硅基流动 API Key（用于向量与重排）即可使用。
+前往本仓库 **Releases** 页面下载 `Glean-v1.0.0-win64.zip`，解压后双击 `Glean.exe` 即可启动，在左下角「设置」中填入大模型 API Key（DeepSeek 或智谱 GLM）与硅基流动 API Key（用于向量与重排）即可使用。
 
 ### 方式二：源码运行（Python 3.11+，推荐 3.13）
 ```bash
-git clone https://github.com/INGLSH/zhaohua-xishi.git
-cd zhaohua-xishi
+git clone https://github.com/INGLSH/Glean.git
+cd Glean
 pip install -r requirements.txt
 
 # 桌面窗口模式启动（pywebview 原生窗口）

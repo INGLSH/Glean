@@ -1,0 +1,29 @@
+# Private local user data, SQLite databases & API keys (NEVER commit!)
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+log.txt
+
+# Packaged desktop binaries & PyInstaller artifacts
+release/
+dist/
+build/
+*.spec
+
+# Benchmark temporary sandbox DBs
+benchmarks/results/sandbox_db/
+benchmarks/results/sandbox_inc_db/
+benchmarks/results/_tmp_*/
+
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+Thumbs.db

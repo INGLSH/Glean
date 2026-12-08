@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FFFFFF" id="metaThemeColor" />
+  <title>朝花夕拾 · 个人知识图谱与 RAG 助手</title>
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="/static/vendor/hljs-github-dark.min.css" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- 侧边栏收起时的左边缘悬浮热区（悬停自动浮出历史对话侧栏） -->
+    <div class="sidebar-edge-hotzone" id="sidebarEdgeHotzone" aria-hidden="true"></div>
+
+    <!-- 左侧极简导航栏（仿 ChatGPT / Claude） -->
+    <aside class="sidebar" id="sidebar" aria-label="主侧边栏">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <button class="brand-btn" id="brandHomeBtn" type="button">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3L4 9l8 6 8-6-8-6z"/>
+                <path d="M4 15l8 6 8-6"/>
+              </svg>
+            </span>
+            <span class="brand-name">朝花夕拾</span>
+          </button>
+          <button class="icon-btn" id="collapseSidebarBtn" type="button" aria-label="收起侧边栏" title="收起侧边栏">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <line x1="9" y1="4" x2="9" y2="20"/>
+            </svg>
+          </button>
+        </div>
+
+        <button class="new-chat-btn" id="newSessionBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span>新对话</span>
+        </button>
+
+        <nav class="primary-nav" aria-label="功能导航">
+          <button class="nav-item" data-view="capture" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            <span class="nav-label">笔记录入</span>
+            <span class="nav-count" id="navPendingBadge" style="display:none;">0</span>
+          </button>
+          <button class="nav-item" data-view="notes" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+            <span class="nav-label">笔记库</span>
+            <span class="nav-count" id="navNotesTotalBadge">0</span>
+          </button>
+          <button class="nav-item" data-view="graph" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="6" cy="6" r="3"/>
+              <circle cx="18" cy="6" r="3"/>
+              <circle cx="12" cy="18" r="3"/>
+              <line x1="8.5" y1="7.5" x2="10.5" y2="15.5"/>
+              <line x1="15.5" y1="7.5" x2="13.5" y2="15.5"/>
+              <line x1="9" y1="6" x2="15" y2="6"/>
+            </svg>
+            <span class="nav-label">知识图谱</span>
+            <span class="nav-count" id="navNodeBadge">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- 中部可滚动历史对话 -->
+      <div class="session-section">
+        <div class="session-section-label">历史对话</div>
+        <div class="session-list" id="sessionList">
+          <div class="muted-empty">暂无对话</div>
+        </div>
+      </div>
+
+      <!-- 底部固定区：自动显隐「一键整理」提示条 + 「设置」入口 -->
+      <div class="sidebar-bottom">
+        <div class="organize-bar" id="sidebarOrganizeBar" style="display:none;">
+          <div class="organize-bar-info">
+            <span class="organize-pulse" aria-hidden="true"></span>
+            <span class="organize-bar-text" id="sidebarOrganizeText">待整理 0 篇</span>
+          </div>
+          <button class="btn btn-primary btn-xs" id="sidebarOrganizeBtn" type="button">整理</button>
+        </div>
+
+        <div class="sidebar-footer-row">
+          <button class="settings-entry-btn" id="navSettingsBtn" data-view="settings" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span class="settings-entry-label">设置</span>
+            <span class="status-dot" id="configStatusDot" title="API 配置状态"></span>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="切换浅色与深色模式" title="切换浅色 / 深色模式">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主内容画布 -->
+    <main class="main-stage">
+      <!-- 视图 1：对话问答（ChatGPT 居中大留白） -->
+      <section id="view-chat" class="view-panel active">
+        <header class="minimal-header">
+          <div class="header-left">
+            <button class="icon-btn expand-sidebar-btn" id="expandSidebarBtn" type="button" aria-label="展开侧边栏" title="展开侧边栏">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <line x1="9" y1="4" x2="9" y2="20"/>
+              </svg>
+            </button>
+            <button class="model-switcher-btn" id="modelBadgeBtn" type="button" title="点击前往设置切换模型">
+              <span class="model-name" id="modelNameText">deepseek-chat</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+          </div>
+          <div class="header-meta" id="headerStatsMeta"></div>
+        </header>
+
+        <div class="chat-body-stage">
+          <!-- 对话区左侧浮动「当前对话历史消息大纲」（悬停展开各轮提问，点击快速跳转） -->
+          <aside class="chat-outline-rail" id="chatOutlineRail" aria-label="当前对话历史消息导航" style="display:none;">
+            <div class="chat-outline-ticks" id="chatOutlineTicks"></div>
+            <div class="chat-outline-popover" id="chatOutlinePopover" role="navigation" aria-label="本轮历史消息列表">
+              <div class="chat-outline-head">
+                <span>历史消息</span>
+                <span class="tabular-text" id="chatOutlineCount">0</span>
+              </div>
+              <div class="chat-outline-list" id="chatOutlineList"></div>
+            </div>
+          </aside>
+
+          <div class="chat-main-col">
+            <div class="chat-scroll" id="chatMessages"></div>
+
+            <!-- 底部居中 ChatGPT 风格输入框（左下角双多选浮层 + 右下角纯黑圆形发送按钮） -->
+            <div class="composer-shell">
+              <form class="composer-card" id="chatForm">
+                <textarea
+                  id="chatInput"
+                  rows="1"
+                  placeholder="向你的知识库提问…"
+                  aria-label="输入问题"
+                ></textarea>
+
+                <div class="composer-toolbar">
+                  <div class="composer-left">
+                    <!-- 检索设置多选浮层 -->
+                    <div class="popover-anchor">
+                      <button
+                        class="composer-pill-btn"
+                        id="retrievalSettingsTrigger"
+                        type="button"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <line x1="4" y1="21" x2="4" y2="14"/>
+                          <line x1="4" y1="10" x2="4" y2="3"/>
+                          <line x1="12" y1="21" x2="12" y2="12"/>
+                          <line x1="12" y1="8" x2="12" y2="3"/>
+                          <line x1="20" y1="21" x2="20" y2="16"/>
+                          <line x1="20" y1="12" x2="20" y2="3"/>
+                          <line x1="1" y1="14" x2="7" y2="14"/>
+                          <line x1="9" y1="8" x2="15" y2="8"/>
+                          <line x1="17" y1="16" x2="23" y2="16"/>
+                        </svg>
+                        <span id="retrievalSettingsLabel">检索设置 (3)</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                      </button>
+                      <div class="popover-menu" id="retrievalSettingsMenu" role="menu" style="display:none;">
+                        <div class="popover-title">检索设置</div>
+                        <label class="check-option">
+                          <input type="checkbox" id="chkEnableKg" checked />
+                          <span class="check-label">
+                            <strong>知识图谱</strong>
+                            <small>沿实体脉络扩展 1–2 跳关联</small>
+                          </span>
+                        </label>
+                        <label class="check-option">
+                          <input type="checkbox" id="chkEnableRag" checked />
+                          <span class="check-label">
+                            <strong>RAG 原文</strong>
+                            <small>向量粗排 + 多标签增强 + Rerank</small>
+                          </span>
+                        </label>
+                        <label class="check-option">
+                          <input type="checkbox" id="chkEnableRewrite" checked />
+                          <span class="check-label">
+                            <strong>追问改写</strong>
+                            <small>多轮对话自动消解指代词</small>
+                          </span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <!-- 检索范围多选浮层 -->
+                    <div class="popover-anchor">
+                      <button
+                        class="composer-pill-btn"
+                        id="retrievalScopeTrigger"
+                        type="button"
+                        aria-haspopup="true"
+                        aria-expanded="false"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                        </svg>
+                        <span id="retrievalScopeLabel">检索范围：全部</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                      </button>
+                      <div class="popover-menu" id="retrievalScopeMenu" role="menu" style="display:none;">
+                        <div class="popover-title">检索范围</div>
+                        <div class="popover-scroll" id="retrievalScopeList"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button class="send-circle-btn" id="sendChatBtn" type="submit" aria-label="发送问题" title="发送（Enter）">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="12" y1="19" x2="12" y2="5"/>
+                      <polyline points="5 12 12 5 19 12"/>
+                    </svg>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- 右侧参考来源抽屉（仿 ChatGPT Sources 侧栏） -->
+          <aside class="source-drawer" id="sourceDrawer" style="display:none;" aria-label="参考来源抽屉">
+            <div class="drawer-head">
+              <div class="min-w-0">
+                <h3 id="sourceDrawerTitle">参考来源</h3>
+                <div class="muted-text" id="sourceDrawerSub" style="font-size:12px;margin-top:2px;">点击来源卡片可打开原笔记</div>
+              </div>
+              <button class="icon-btn" id="closeSourceDrawerBtn" type="button" aria-label="关闭参考来源">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+            <div class="drawer-body" id="sourceDrawerBody"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 视图 2：笔记录入（居中大留白单栏 + 底部同款圆角输入框） -->
+      <section id="view-capture" class="view-panel">
+        <header class="minimal-header">
+          <div class="header-left">
+            <button class="icon-btn expand-sidebar-btn" data-expand-sidebar type="button" aria-label="展开侧边栏">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <line x1="9" y1="4" x2="9" y2="20"/>
+              </svg>
+            </button>
+            <h2 class="page-heading">笔记录入</h2>
+          </div>
+          <div class="header-right-actions">
+            <button class="btn btn-outline btn-sm" id="captureImportMdBtn" type="button">导入 MD / TXT</button>
+            <button class="btn btn-primary btn-sm" id="captureOrganizeBtn" type="button" style="display:none;">整理待同步</button>
+          </div>
+        </header>
+
+        <!-- 上方居中大留白待整理笔记流 -->
+        <div class="capture-scroll" id="captureStream"></div>
+
+        <!-- 底部居中圆角笔记录入框（框内左下角选择所属知识库与标签） -->
+        <div class="composer-shell">
+          <form class="composer-card capture-composer" id="quickNoteForm">
+            <input
+              type="text"
+              id="quickTitleInput"
+              class="capture-title-input"
+              placeholder="标题（选填，留空由整理 Agent 自动提炼）…"
+              maxlength="200"
+              autocomplete="off"
+            />
+            <textarea
+              id="quickContentInput"
+              rows="2"
+              required
+              placeholder="记下你的笔记、心得或随想…（Enter 存入待整理，Shift+Enter 换行）"
+              aria-label="笔记正文"
+            ></textarea>
+
+            <div class="composer-toolbar">
+              <div class="composer-left">
+                <!-- 所属知识库选择浮层 -->
+                <div class="popover-anchor">
+                  <button
+                    class="composer-pill-btn"
+                    id="captureNotebookTrigger"
+                    type="button"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                    </svg>
+                    <span id="captureNotebookLabel">随手记</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                  </button>
+                  <div class="popover-menu" id="captureNotebookMenu" role="menu" style="display:none;">
+                    <div class="popover-title">存入所属知识库</div>
+                    <div class="popover-scroll" id="captureNotebookMenuList"></div>
+                  </div>
+                </div>
+                <input type="hidden" id="quickNotebookId" value="" />
+
+                <!-- 可搜索标签选择器（搜索已有标签，未选择时自动归为「默认」） -->
+                <div class="popover-anchor" id="captureTagAnchor">
+                  <button
+                    class="composer-pill-btn"
+                    id="captureTagTrigger"
+                    type="button"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                      <line x1="7" y1="7" x2="7.01" y2="7"/>
+                    </svg>
+                    <span id="captureTagLabel">标签：默认</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                  </button>
+                  <div class="popover-menu tag-picker-menu" id="captureTagMenu" role="menu" style="display:none;">
+                    <div class="popover-title">搜索或添加标签</div>
+                    <div class="tag-picker-search-wrap">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                      </svg>
+                      <input
+                        type="text"
+                        id="captureTagSearchInput"
+                        placeholder="搜索已有标签，回车可新建…"
+                        maxlength="40"
+                        autocomplete="off"
+                        aria-label="搜索已有标签"
+                      />
+                    </div>
+                    <div class="tag-picker-selected" id="captureTagSelectedRow" style="display:none;"></div>
+                    <div class="popover-scroll tag-picker-list" id="captureTagList"></div>
+                    <div class="tag-picker-foot">留空默认使用「默认」，整理时 AI 也会自动提取标签</div>
+                  </div>
+                </div>
+
+                <span class="composer-hint" id="quickSaveHint">Enter 存入待整理</span>
+              </div>
+
+              <button class="send-circle-btn" id="saveQuickNoteBtn" type="submit" aria-label="存入待整理池" title="存入待整理（Enter）">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="19" x2="12" y2="5"/>
+                  <polyline points="5 12 12 5 19 12"/>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 视图 3：笔记库（支持笔记本与笔记卡片右键重命名/删除） -->
+      <section id="view-notes" class="view-panel">
+        <header class="minimal-header">
+          <div class="header-left">
+            <button class="icon-btn expand-sidebar-btn" data-expand-sidebar type="button" aria-label="展开侧边栏">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <line x1="9" y1="4" x2="9" y2="20"/>
+              </svg>
+            </button>
+            <h2 class="page-heading">笔记库</h2>
+          </div>
+          <div class="header-right-actions">
+            <button class="btn btn-outline btn-sm" id="openImportMdBtn" type="button">导入 MD / TXT</button>
+            <button class="btn btn-primary btn-sm" id="openNewNoteModalBtn" type="button">写新笔记</button>
+          </div>
+        </header>
+
+        <div class="notes-workspace">
+          <aside class="notebooks-column">
+            <div class="column-head">
+              <span class="column-title">知识库分类</span>
+              <button class="icon-btn" id="createNotebookBtn" type="button" aria-label="新建知识库" title="新建知识库">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+              </button>
+            </div>
+            <div class="notebook-list" id="notebookList"></div>
+            <div class="column-tip">右键知识库或笔记卡片可重命名 / 删除</div>
+          </aside>
+
+          <div class="notes-content-column">
+            <div class="notes-filter-bar">
+              <div class="search-field">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="search" id="notesSearchInput" placeholder="搜索标题、正文或标签…" aria-label="搜索笔记" />
+              </div>
+              <div class="seg-control" id="notesStatusTabs" role="tablist">
+                <button class="seg-btn active" data-status="" type="button" role="tab">全部</button>
+                <button class="seg-btn" data-status="pending_all" type="button" role="tab">待整理</button>
+                <button class="seg-btn" data-status="organized" type="button" role="tab">已整理</button>
+              </div>
+            </div>
+
+            <div class="notes-grid" id="notesGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 4：离线交互知识图谱 -->
+      <section id="view-graph" class="view-panel">
+        <header class="minimal-header graph-header">
+          <div class="header-left">
+            <button class="icon-btn expand-sidebar-btn" data-expand-sidebar type="button" aria-label="展开侧边栏">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <line x1="9" y1="4" x2="9" y2="20"/>
+              </svg>
+            </button>
+            <h2 class="page-heading">知识图谱</h2>
+            <span class="subtle-stat" id="graphStatsPill">0 节点 · 0 边 · 0 社区</span>
+          </div>
+          <div class="header-right-actions">
+            <input type="search" id="graphSearchInput" class="compact-input" placeholder="搜索实体或别名…" aria-label="搜索图谱节点" />
+            <select id="graphNotebookFilter" class="compact-select" aria-label="按知识库筛选"></select>
+            <select id="graphCommunityFilter" class="compact-select" aria-label="按社区筛选">
+              <option value="">全部社区</option>
+            </select>
+            <select id="graphConfidenceFilter" class="compact-select" aria-label="按置信度筛选">
+              <option value="">全部置信度</option>
+              <option value="EXTRACTED">EXTRACTED</option>
+              <option value="INFERRED">INFERRED</option>
+              <option value="AMBIGUOUS">AMBIGUOUS</option>
+            </select>
+            <button class="btn btn-outline btn-sm" id="toggleGlobalMapBtn" type="button">全局地图</button>
+            <button class="btn btn-outline btn-sm" id="graphResetBtn" type="button">复位</button>
+            <button class="btn btn-primary btn-sm" id="exportGraphBtn" type="button">导出 JSON</button>
+          </div>
+        </header>
+
+        <div class="graph-stage-wrap">
+          <div class="graph-canvas-wrap" id="graphCanvasWrap">
+            <canvas id="graphCanvas"></canvas>
+            <div class="graph-empty-overlay" id="graphEmptyOverlay" style="display:none;">
+              <div class="empty-state-minimal">
+                <h3>知识图谱尚待点亮</h3>
+                <p>在左侧「笔记录入」写下笔记后，点击左下角「整理」，系统会自动提取概念脉络并在此绘制交互图谱。</p>
+              </div>
+            </div>
+            <div class="graph-legend">
+              <span><i class="line-solid"></i> EXTRACTED</span>
+              <span><i class="line-dashed"></i> INFERRED</span>
+              <span><i class="line-dotted"></i> AMBIGUOUS</span>
+              <span class="legend-sep">滚轮缩放 · 拖拽平移 · 点击节点反查笔记</span>
+            </div>
+          </div>
+
+          <aside class="node-drawer" id="nodeDrawer" style="display:none;" aria-label="节点详情抽屉">
+            <div class="drawer-head">
+              <div class="min-w-0">
+                <h3 id="drawerNodeName">节点名称</h3>
+                <div class="drawer-badges" id="drawerNodeBadges"></div>
+              </div>
+              <button class="icon-btn" id="closeNodeDrawerBtn" type="button" aria-label="关闭节点详情">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+            <div class="drawer-body" id="drawerNodeBody"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 视图 5：系统设置 -->
+      <section id="view-settings" class="view-panel">
+        <header class="minimal-header">
+          <div class="header-left">
+            <button class="icon-btn expand-sidebar-btn" data-expand-sidebar type="button" aria-label="展开侧边栏">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <line x1="9" y1="4" x2="9" y2="20"/>
+              </svg>
+            </button>
+            <h2 class="page-heading">设置</h2>
+          </div>
+          <div class="header-right-actions">
+            <span class="autosave-status" id="settingsAutoSaveStatus" aria-live="polite">修改后自动保存</span>
+            <button class="btn btn-outline btn-sm" id="testConnectivityBtn" type="button">测试连通性</button>
+          </div>
+        </header>
+
+        <div class="settings-scroll">
+          <div class="settings-container">
+            <p class="settings-lead">所有密钥、笔记、向量与知识图谱均保存在本机 <code>data/</code> 目录中，任何修改均自动实时保存。</p>
+
+            <div id="connectivityResult" class="notice-banner" style="display:none;" aria-live="polite"></div>
+
+            <form id="settingsForm" class="settings-form">
+              <div class="clean-card">
+                <h3>DeepSeek 对话与整理模型</h3>
+                <div class="form-grid-2">
+                  <label class="span-2">
+                    <span>DeepSeek API Key</span>
+                    <input type="password" id="setDsKey" placeholder="sk-…" autocomplete="off" spellcheck="false" />
+                  </label>
+                  <label>
+                    <span>API Base URL</span>
+                    <input type="url" id="setDsUrl" placeholder="https://api.deepseek.com" spellcheck="false" />
+                  </label>
+                  <label>
+                    <span>主页问答模型</span>
+                    <select id="setDsModel">
+                      <option value="deepseek-chat">deepseek-chat（快速通用）</option>
+                      <option value="deepseek-reasoner">deepseek-reasoner（深度推理）</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>整理 Agent 模型</span>
+                    <input type="text" id="setOrgModel" placeholder="deepseek-chat" spellcheck="false" />
+                  </label>
+                  <label>
+                    <span>上下文记忆轮数</span>
+                    <input type="number" id="setHistWin" min="1" max="24" value="8" />
+                  </label>
+                  <label>
+                    <span>自动摘要触发轮数</span>
+                    <input type="number" id="setSummaryTrigger" min="3" max="40" value="10" />
+                  </label>
+                  <label class="span-2">
+                    <span>自定义角色设定（选填，固化在静态前缀以保持缓存命中）</span>
+                    <textarea id="setSysPrompt" rows="2" placeholder="例如：请优先结合我的笔记给出清晰要点…"></textarea>
+                  </label>
+                </div>
+              </div>
+
+              <div class="clean-card">
+                <h3>硅基流动向量化与精排</h3>
+                <div class="form-grid-2">
+                  <label class="span-2">
+                    <span>硅基流动 API Key</span>
+                    <input type="password" id="setSfKey" placeholder="sk-…" autocomplete="off" spellcheck="false" />
+                  </label>
+                  <label>
+                    <span>硅基流动 Base URL</span>
+                    <input type="url" id="setSfUrl" placeholder="https://api.siliconflow.cn/v1" spellcheck="false" />
+                  </label>
+                  <label>
+                    <span>Embedding 模型</span>
+                    <input type="text" id="setEmbModel" placeholder="BAAI/bge-m3" spellcheck="false" />
+                  </label>
+                  <label>
+                    <span>Rerank 精排模型</span>
+                    <input type="text" id="setRerankModel" placeholder="BAAI/bge-reranker-v2-m3" spellcheck="false" />
+                  </label>
+                  <label>
+                    <span>RAG Top-K</span>
+                    <input type="number" id="setTopK" min="1" max="15" value="5" />
+                  </label>
+                  <label>
+                    <span>精排最低阈值（0.0–0.9）</span>
+                    <input type="number" id="setThreshold" min="0" max="0.9" step="0.02" value="0.22" />
+                  </label>
+                  <label>
+                    <span>图谱 BFS 跳数（1–3）</span>
+                    <input type="number" id="setKgHops" min="1" max="3" value="2" />
+                  </label>
+                  <label>
+                    <span>单次最大图谱边数</span>
+                    <input type="number" id="setKgMaxEdges" min="4" max="40" value="18" />
+                  </label>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 全局右键上下文菜单（笔记库：重命名 / 删除） -->
+  <div class="context-menu" id="contextMenu" role="menu" style="display:none;">
+    <button class="context-menu-item" id="ctxRenameBtn" type="button" role="menuitem">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+      </svg>
+      <span>重命名</span>
+    </button>
+    <button class="context-menu-item danger" id="ctxDeleteBtn" type="button" role="menuitem">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="3 6 5 6 21 6"/>
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        <path d="M10 11v6"/>
+        <path d="M14 11v6"/>
+      </svg>
+      <span>删除</span>
+    </button>
+  </div>
+
+  <!-- 弹窗 1：增量整理实时进度面板 -->
+  <dialog class="modal-dialog" id="organizeModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="organizeProgressTitle">整理待同步笔记</h3>
+        <button class="icon-btn" id="closeOrganizeModalBtn" data-close-dialog="organizeModal" type="button" aria-label="关闭窗口">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="progress-meta-row">
+        <span id="organizeProgressSub" class="muted-text">正在启动 LangGraph 增量整理 Agent…</span>
+        <span id="organizeProgressCount" class="tabular-text"></span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="organizeProgressBar" style="width:0%"></div>
+      </div>
+      <div class="progress-log" id="organizeProgressLog"></div>
+      <div class="organize-summary" id="organizeSummaryBox" style="display:none;"></div>
+      <div class="modal-foot">
+        <button class="btn btn-primary btn-sm" id="organizeDoneCloseBtn" data-close-dialog="organizeModal" type="button">完成</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 弹窗 2：新建 / 编辑笔记 -->
+  <dialog class="modal-dialog" id="noteModal">
+    <form class="modal-card" id="noteModalForm" method="dialog">
+      <div class="modal-head">
+        <h3 id="noteModalTitle">写新笔记</h3>
+        <button class="icon-btn" data-close-dialog="noteModal" type="button" aria-label="关闭窗口">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <input type="hidden" id="noteEditId" />
+      <div class="form-stack">
+        <div class="form-grid-2">
+          <label>
+            <span>所属知识库</span>
+            <select id="noteModalNotebook"></select>
+          </label>
+          <label>
+            <span>标签（逗号分隔）</span>
+            <input type="text" id="noteModalTags" placeholder="默认…" />
+          </label>
+        </div>
+        <label>
+          <span>标题（选填）</span>
+          <input type="text" id="noteModalTitleInput" maxlength="200" placeholder="给这篇笔记起个标题…" />
+        </label>
+        <label>
+          <span>正文内容（支持 Markdown）</span>
+          <textarea id="noteModalContentInput" rows="10" required placeholder="输入你的笔记、心得或摘录…"></textarea>
+        </label>
+        <p class="muted-text" id="noteEditStatusHint"></p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-dialog="noteModal" type="button">取消</button>
+        <button class="btn btn-primary" id="saveNoteModalBtn" type="submit">保存笔记</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 弹窗 3：新建知识库 -->
+  <dialog class="modal-dialog modal-sm" id="notebookModal">
+    <form class="modal-card" id="notebookModalForm" method="dialog">
+      <div class="modal-head">
+        <h3 id="notebookModalTitle">新建知识库</h3>
+        <button class="icon-btn" data-close-dialog="notebookModal" type="button" aria-label="关闭窗口">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="form-stack">
+        <label>
+          <span>知识库名称</span>
+          <input type="text" id="notebookNameInput" required maxlength="60" placeholder="例如：AI 工程笔记 / 读书复盘…" />
+        </label>
+        <label>
+          <span>简介（选填）</span>
+          <textarea id="notebookDescInput" rows="2" maxlength="300" placeholder="简述该知识库存放的主题…"></textarea>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-dialog="notebookModal" type="button">取消</button>
+        <button class="btn btn-primary" type="submit">创建</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 弹窗 4：导入 Markdown / TXT -->
+  <dialog class="modal-dialog" id="importMdModal">
+    <form class="modal-card" id="importMdForm" method="dialog">
+      <div class="modal-head">
+        <h3>导入 Markdown / TXT</h3>
+        <button class="icon-btn" data-close-dialog="importMdModal" type="button" aria-label="关闭窗口">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="form-stack">
+        <label>
+          <span>选择本地文件（.md / .txt）</span>
+          <input type="file" id="importFileInput" accept=".md,.txt,.markdown,text/plain,text/markdown" required />
+        </label>
+        <div class="form-grid-2">
+          <label>
+            <span>目标知识库</span>
+            <select id="importNotebookSelect"></select>
+          </label>
+          <label>
+            <span>拆篇方式</span>
+            <select id="importSplitMode">
+              <option value="whole">整篇作为 1 条笔记</option>
+              <option value="heading">按一级 / 二级标题拆分</option>
+              <option value="separator">按自定义分隔符拆分</option>
+            </select>
+          </label>
+        </div>
+        <label id="importSepRow" style="display:none;">
+          <span>自定义分隔符</span>
+          <input type="text" id="importSepInput" value="===QA_SEP===" />
+        </label>
+        <label>
+          <span>标签（选填，逗号分隔）</span>
+          <input type="text" id="importTagsInput" value="默认" placeholder="默认…" />
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-dialog="importMdModal" type="button">取消</button>
+        <button class="btn btn-primary" id="confirmImportMdBtn" type="submit">导入待整理池</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 弹窗 5：拾取回答为笔记 -->
+  <dialog class="modal-dialog" id="pickNoteModal">
+    <form class="modal-card" id="pickNoteForm" method="dialog">
+      <div class="modal-head">
+        <h3>拾取此回答为待整理笔记</h3>
+        <button class="icon-btn" data-close-dialog="pickNoteModal" type="button" aria-label="关闭窗口">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <input type="hidden" id="pickMsgId" />
+      <div class="form-stack">
+        <div class="form-grid-2">
+          <label>
+            <span>放入知识库</span>
+            <select id="pickNotebookSelect"></select>
+          </label>
+          <label>
+            <span>标签</span>
+            <input type="text" id="pickTagsInput" value="默认" placeholder="默认…" />
+          </label>
+        </div>
+        <label>
+          <span>笔记标题</span>
+          <input type="text" id="pickTitleInput" maxlength="200" />
+        </label>
+        <label>
+          <span>笔记正文</span>
+          <textarea id="pickContentInput" rows="8" required></textarea>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close-dialog="pickNoteModal" type="button">取消</button>
+        <button class="btn btn-primary" type="submit">存入待整理池</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 弹窗 6：静态全局图谱地图 -->
+  <dialog class="modal-dialog" id="globalMapModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>静态全局图谱地图（Prompt 缓存前缀）</h3>
+        <button class="icon-btn" data-close-dialog="globalMapModal" type="button" aria-label="关闭窗口">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <p class="muted-text" style="margin-bottom:12px;">
+        该浓缩地图固化在发给大模型的 <code>messages[0]</code> 静态系统前缀中，仅在点击「整理」更新图谱时刷新，平时提问一字不改以保持前缀缓存命中。
+      </p>
+      <pre class="global-map-pre" id="globalMapPre">暂无全局地图，请先整理笔记。</pre>
+      <div class="modal-foot">
+        <button class="btn btn-primary btn-sm" data-close-dialog="globalMapModal" type="button">关闭</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 弹窗 7：通用极简删除确认弹窗（替代浏览器原生 confirm） -->
+  <dialog class="modal-dialog modal-sm" id="confirmModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="confirmModalTitle">确认删除</h3>
+        <button class="icon-btn" id="confirmCancelIconBtn" type="button" aria-label="取消">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <p class="confirm-desc" id="confirmModalMessage"></p>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="confirmCancelBtn" type="button">取消</button>
+        <button class="btn btn-danger" id="confirmOkBtn" type="button">确认删除</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 行内引用来源悬停预览浮卡 -->
+  <div class="cite-hover-card" id="citeHoverCard" role="tooltip" style="display:none;"></div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/static/vendor/marked.umd.js"></script>
+  <script src="/static/vendor/purify.min.js"></script>
+  <script src="/static/vendor/highlight.min.js"></script>
+  <script src="/static/vendor/katex/katex.min.js"></script>
+  <script src="/static/graph_canvas.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

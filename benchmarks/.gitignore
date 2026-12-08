@@ -1,0 +1,4 @@
+results/sandbox_db/
+results/sandbox_inc_db/
+results/_tmp_*/
+__pycache__/
